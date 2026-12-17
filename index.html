@@ -61,7 +61,7 @@ h1 {
 .line{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;min-width:0}
 .line > *{min-width:0}
 .line label,.line .lbl{color:var(--head2);font-size:15px;font-weight:600}
-input[type=search], select {
+input[type=search], input[type=text], select {
   font:inherit; font-size:15px; color:var(--ink);
   background:var(--field); border:1px solid var(--fieldline); border-radius:4px;
   padding:4px 8px; max-width:100%;
@@ -197,7 +197,25 @@ tr.hit td.item{box-shadow:inset 4px 0 0 var(--gold)}
 tr.part td{padding:22px 6px 4px;border-bottom:2px solid var(--gold);color:var(--head2);font-weight:700}
 .morecell{white-space:nowrap}
 .star{font-size:18px;line-height:1;width:26px;height:26px;padding:0;margin-right:4px;background:none;border:0;color:var(--faint);cursor:pointer}
-.star.on{color:var(--gold)}
+.star.on,.bag.on{color:var(--gold)}
+.bag{width:26px;height:26px;padding:3px;margin-right:2px;vertical-align:middle;background:none;border:0;color:var(--faint);cursor:pointer}
+.bag svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;pointer-events:none}
+.bag.on svg{fill:currentColor}
+.bag.on svg .in{stroke:var(--paper)}
+.headbtns button.on{background:var(--title);color:var(--band1);font-weight:700}
+.line[hidden]{display:none}
+#plantabs .btn.on{background:var(--gold);border-color:var(--gold);color:#1d1509;font-weight:700}
+#planline{flex:1;font-size:15px;color:var(--faint)}
+#planname{width:22ch}
+#found{list-style:none;margin:0 0 14px;padding:0;border-top:1px solid var(--rule)}
+#found:empty{display:none}
+#found > li{padding:7px 0;border-bottom:1px solid var(--rule)}
+.foundrow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}
+.foundrow .about{flex:1;font-size:14px;color:var(--faint)}
+.readbtn{font:inherit;background:none;border:0;padding:0;color:var(--link);font-weight:600;text-align:left;cursor:pointer}
+.readbtn .more{display:inline-block;width:22px;height:22px;line-height:19px;text-align:center;font-weight:400;margin-right:8px}
+.reading{margin:8px 0 4px;padding:10px 12px;border-left:3px solid var(--gold);background:color-mix(in srgb,var(--gold) 14%,transparent)}
+.reading .text th,.reading .text td{padding:4px 12px 4px 0;white-space:normal;border-bottom:1px solid var(--rule)}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
 .btn{font:inherit;font-size:14px;color:var(--head);background:var(--field);border:1px solid var(--fieldline);border-radius:4px;padding:3px 10px;cursor:pointer}
 .btn:hover{border-color:var(--link)}
@@ -219,6 +237,7 @@ dialog input[type=number]{font:inherit;font-size:15px;width:8ch;color:var(--ink)
 dialog tbody th{border-bottom:1px solid var(--rule)}
 #planrows td{vertical-align:middle;padding:6px 10px 6px 0}
 #planrows th{padding-left:0;padding-right:10px}
+#planrows tr.hasread > td{border-bottom:0}
 .help{font-size:15px;color:var(--faint);max-width:80ch;margin:10px 0 0}
 #cmpbody{overflow-x:auto}
 #cmpbody table{table-layout:fixed}
@@ -226,7 +245,7 @@ dialog tbody th{border-bottom:1px solid var(--rule)}
 #cmpbody tr > th:first-child{width:104px;font-size:15px;vertical-align:top}
 #cmpbody .text table{table-layout:auto;min-width:0}
 @media (max-width:760px){
-  .item{padding-right:72px}
+  .item{padding-right:102px}
   #me{padding-top:0}
   #tray{padding:8px 14px}
   dialog{padding:0 14px 16px}
@@ -243,6 +262,13 @@ dialog tbody th{border-bottom:1px solid var(--rule)}
   #planrows td:first-child{flex-basis:100%}
   #planrows td[data-l]:before{content:attr(data-l) " ";color:var(--faint);font-size:14px}
   #planrows td.none{display:none}
+  #planrows .text thead{display:table-header-group}
+  #planrows .text tbody tr:not(.letter){display:table-row;padding:0;border:0}
+  #planrows .text td{display:table-cell;padding:4px 10px 4px 0;border-bottom:1px solid var(--rule)}
+  .foundrow .about{flex-basis:100%;order:3}
+  .foundrow .readbtn{flex:1}
+  #planline{flex-basis:100%;order:3}
+  .dlghead{flex-wrap:wrap;gap:4px 12px}
   #cmpbody tr > th:first-child{width:94px;font-size:14px}
   #cmpbody th,#cmpbody td{padding-right:8px;font-size:14px}
 }
@@ -257,7 +283,7 @@ dialog tbody th{border-bottom:1px solid var(--rule)}
   <p id="tally"></p>
   <div class="headbtns">
     <button type="button" id="planopen">loadout planner</button>
-    <button type="button" id="favopen">favorites</button>
+    <button type="button" id="favopen" aria-pressed="false">favorites</button>
     <button type="button" id="newsopen" aria-expanded="false">what's new</button>
   </div>
 </header>
@@ -350,7 +376,7 @@ dialog tbody th{border-bottom:1px solid var(--rule)}
     <li>Attuned by only shows items locked to that class. Anything any spellcaster can attune to is under "any spellcaster", so check that one too if you're a caster.</li>
     <li>"Only show what I can use" hides class-locked items and anything above your level's rank (1 to 4 is Rank 1, 5 to 8 is Rank 2, 9 to 12 is Rank 3). Race, alignment and ability score requirements aren't checked, so read those yourself.</li>
     <li>Crafting costs follow the Downtime rules. Hiring a tool proficiency is 25 gp a week on top. Check the pinned exceptions in the crafting channel before you start, not everything can be crafted.</li>
-    <li>Your character, favorites and loadout plan are saved in this browser only. Clearing your browser data removes them.</li>
+    <li>Your character, favorites and loadouts are saved in this browser only. Clearing your browser data removes them.</li>
     <li>"free to read" items open on DDB without owning the book. Book Two items go to the publisher's free posts. Everything else needs the book shared in your campaign.</li>
     <li>Item details: the basic DMG items that are in the SRD show the full text. Everything else is a summary that keeps the rules, numbers and tables but skips the flavor text. Books we don't have shared in the campaign (Bigby's, Strixhaven, Spelljammer and a few others) only get a short summary that couldn't be checked against the book.</li>
     <li>This work includes material taken from the System Reference Document 5.1 ("SRD 5.1") by Wizards of the Coast LLC, available at <a href="https://dnd.wizards.com/resources/systems-reference-document">dnd.wizards.com/resources/systems-reference-document</a>. The SRD 5.1 is licensed under the <a href="https://creativecommons.org/licenses/by/4.0/legalcode">Creative Commons Attribution 4.0 International License</a>.</li>
@@ -364,7 +390,13 @@ dialog tbody th{border-bottom:1px solid var(--rule)}
 <div id="tray" hidden></div>
 
 <dialog id="plandlg" aria-labelledby="planh">
-  <div class="dlghead"><h2 id="planh">Loadout planner</h2><button type="button" class="btn" data-close="plandlg">close</button></div>
+  <div class="dlghead"><h2 id="planh">Loadout planner</h2><span id="planline"></span><button type="button" class="btn" data-close="plandlg">close</button></div>
+  <div class="line" id="plantabs" role="group" aria-label="Your loadouts"></div>
+  <div class="line">
+    <span class="pair"><label for="planname">Name</label> <input type="text" id="planname" maxlength="30" autocomplete="off"></span>
+    <button type="button" class="linkbtn" id="plandup">duplicate</button>
+    <button type="button" class="linkbtn" id="plandel">delete this loadout</button>
+  </div>
   <div class="line">
     <span class="pair"><label for="plvl">Level</label> <select id="plvl"><option value="">pick one</option></select></span>
     <span class="pair"><label for="pprest">Prestige</label> <select id="pprest"></select></span>
@@ -372,10 +404,10 @@ dialog tbody th{border-bottom:1px solid var(--rule)}
     <span class="pair"><label for="pslots">Extra attunement slots</label> <input type="number" id="pslots" min="0" max="5" value="0"></span>
   </div>
   <form id="padd" class="line">
-    <label for="paddname">Add an item</label> <input type="search" id="paddname" list="itemnames" placeholder="item name" autocomplete="off">
-    <button type="submit" class="btn">add</button> <span id="paddnote" class="status" role="status"></span>
+    <label for="paddname">Add an item</label> <input type="search" id="paddname" placeholder="name, tag or item text" autocomplete="off">
+    <span id="paddnote" class="status" role="status"></span>
   </form>
-  <datalist id="itemnames"></datalist>
+  <ul id="found" aria-label="Items you can add"></ul>
   <div id="planbody"></div>
 </dialog>
 
@@ -426,6 +458,9 @@ var CLASSES = ["spellcaster","artificer","barbarian","blood hunter","bard","cler
 var NEWS = [
   ["December 17, 2026", [
     "Loadout planner: build a loadout, check it against your limits and copy it into the Player Log",
+    "You can keep up to 10 loadouts, each with its own name",
+    "Read an item's text inside the planner before you add it, or use the bag button next to the star",
+    "Clicking favorites again turns it off and brings your search back",
     "Pick your class and level to hide items you can't use",
     "Search also looks inside the item text, fixes small typos and knows that a Rapier +1 is a Weapon, +1",
     "Click a tag to see everything with that tag",
@@ -455,12 +490,19 @@ function load(key, other) {
 }
 function save(key, v) { try { localStorage.setItem(key, JSON.stringify(v)) } catch (e) {} }
 
-var favs = {}, plan = [], cmp = [];
+var favs = {}, cmp = [];
+var plans = [], planAt = 0, plan; // plan is the items of the loadout that's open
 var me = {cls:"", cls2:"", lvl:0, casts:false, on:false, prestige:0, rank:0, slots:0};
 (function(){
-  var a = load("favs", []), p = load("plan", []), m = load("me", {});
+  var a = load("favs", []), p = load("plans", null), m = load("me", {});
   if (Array.isArray(a)) a.forEach(function(s){ if (BYSLUG[s]) favs[s] = 1 });
-  if (Array.isArray(p)) plan = p.filter(function(x){ return x && BYSLUG[x.s] });
+  if (!p || !Array.isArray(p.list)) p = {at: 0, list: [{name: "Loadout 1", items: load("plan", [])}]}; // from when there was only one
+  p.list.slice(0, 10).forEach(function(x, i){
+    if (x) plans.push({name: String(x.name || "Loadout " + (i + 1)).slice(0, 30), items: Array.isArray(x.items) ? x.items.filter(function(y){ return y && BYSLUG[y.s] }) : []});
+  });
+  if (!plans.length) plans.push({name: "Loadout 1", items: []});
+  planAt = plans[p.at] ? p.at : 0;
+  plan = plans[planAt].items;
   if (m) for (var k in me) if (typeof m[k] == typeof me[k]) me[k] = m[k];
 })();
 var meOff = false; // set when a shared link is open, so the character filter can't hide what it points to
@@ -470,6 +512,9 @@ function topRarity(rank) { return rank == 1 ? 1 : rank == 2 ? 2 : 4 } // spot in
 
 function canUse(it) {
   if (me.lvl && it.rarity != "Varies" && ORDER.indexOf(it.rarity) > topRarity(rankOf())) return false;
+  return classOk(it);
+}
+function classOk(it) {
   if (!it.att || !it.by || !me.cls) return true;
   if (it.attx && it.attx.indexOf(" or ") > 0) return true; // "a druid, ranger, or fey creature"
   return it.by.some(function(c){ return c == me.cls || c == me.cls2 || (c == "spellcaster" && me.casts) });
@@ -637,10 +682,17 @@ function postUrl(it) { return it.rd ? it.rd : "https://the-griffons-saddlebag.tu
 function attText(it) { return it.att ? (it.attx ? "yes, by " + it.attx : it.by ? "yes, by " + byText(it.by) : "yes") : "no" }
 
 function detailRow(it) {
+  var h = '<tr class="detail" data-slug="' + esc(it.slug) + '"><td colspan="7">' + aboutHtml(it) + '<div class="acts">';
+  if (!it.banned) h += '<button type="button" class="btn" data-act="plan">add to loadout</button>';
+  return h + '<button type="button" class="btn" data-act="cmp">' + cmpWord(it.slug) + '</button><button type="button" class="btn" data-act="link">copy link</button>' +
+    '<button type="button" class="btn" data-act="report">report a mistake</button></div></td></tr>';
+}
+// everything about one item, the planner shows this too
+function aboutHtml(it) {
   var facts = [["Type", it.type],
     ["Attunement", attText(it)], ["Book", it.srcFull.join(", ")], ["Crafting", craftText(it)]];
   if (it.tags) facts.push(["Tags", it.tags]);
-  var h = '<tr class="detail" data-slug="' + esc(it.slug) + '"><td colspan="7">';
+  var h = '';
   if (it.banned) h += '<p class="warn">Banned in Aurora' + (it.banWhy == "artifact" ? " (artifact)." : it.banWhy == "vestige" ? " (vestige)." : it.banWhy == "not on list" ? " (not on the Allowed Adventure Items List)." : ".") + '</p>';
   if (it.questOnly) h += '<p class="warn">Quest reward only.</p>';
   if (it.mine) h += '<p class="mine"><b>Note:</b> ' + esc(it.mine) + '</p>';
@@ -659,10 +711,22 @@ function detailRow(it) {
   else h += '<a href="' + ddbUrl(it) + '" target="_blank" rel="noopener">Open on D&amp;D Beyond</a>';
   if (it.wa) h += '<a href="' + waUrl(it) + '" target="_blank" rel="noopener">Full text on World Anvil</a>';
   if (it.gsb2) h += '<a href="' + postUrl(it) + '" target="_blank" rel="noopener">' + (hasPost(it) ? "Publisher\'s free post" : "Search the publisher\'s posts") + '</a>';
-  h += '</p><div class="acts">';
-  if (!it.banned) h += '<button type="button" class="btn" data-act="plan">add to plan</button>';
-  return h + '<button type="button" class="btn" data-act="cmp">' + cmpWord(it.slug) + '</button><button type="button" class="btn" data-act="link">copy link</button>' +
-    '<button type="button" class="btn" data-act="report">report a mistake</button></div></td></tr>';
+  return h + '</p>';
+}
+
+function inPlan(slug) { return plan.some(function(p){ return p.s == slug }) }
+function bagBtn(it) {
+  var on = inPlan(it.slug);
+  return '<button type="button" class="bag' + (on ? " on" : "") + '" data-act="bag" aria-pressed="' + on + '" aria-label="' + esc(it.name) + ' in your loadout" title="' + (on ? "remove from loadout" : "add to loadout") + '">' +
+    '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 5V3.5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 13 3.5V5M4 9a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v7.5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 4 16.5z"/><path class="in" d="M7 18v-5h6v5M8 9h4"/></svg></button>';
+}
+function bagButtons() {
+  document.querySelectorAll("#rows .bag").forEach(function(b){
+    var on = inPlan(b.closest("tr").getAttribute("data-slug"));
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-pressed", on);
+    b.title = on ? "remove from loadout" : "add to loadout";
+  });
 }
 
 function rowHtml(it) {
@@ -691,7 +755,7 @@ function rowHtml(it) {
   h += '<td class="att">' + (it.att ? "yes" + (it.by ? '<span class="by">' + esc(byText(it.by)) + '</span>' : "") : "-") + '</td>';
   h += '<td class="bk" title="' + esc(it.srcFull.join(", ")) + '">' + esc(it.src.join(", ")) + '</td>';
   h += '<td class="tags">' + tagsOf(it).map(function(t){ return '<button type="button" class="tag' + (f.tags.indexOf(t) >= 0 ? " on" : "") + '" data-tag="' + esc(t) + '">' + esc(t) + '</button>' }).join(", ") + '</td>';
-  h += '<td class="morecell"><button type="button" class="star' + (favs[it.slug] ? " on" : "") + '" data-act="fav" aria-pressed="' + !!favs[it.slug] + '" aria-label="Favorite ' + esc(it.name) + '">' + (favs[it.slug] ? "★" : "☆") + '</button><button type="button" class="more" aria-expanded="' + isOpen + '" aria-label="Details for ' + esc(it.name) + '">' + (isOpen ? "−" : "+") + '</button></td></tr>';
+  h += '<td class="morecell">' + (it.banned ? "" : bagBtn(it)) + '<button type="button" class="star' + (favs[it.slug] ? " on" : "") + '" data-act="fav" aria-pressed="' + !!favs[it.slug] + '" aria-label="Favorite ' + esc(it.name) + '">' + (favs[it.slug] ? "★" : "☆") + '</button><button type="button" class="more" aria-expanded="' + isOpen + '" aria-label="Details for ' + esc(it.name) + '">' + (isOpen ? "−" : "+") + '</button></td></tr>';
   return h;
 }
 
@@ -810,7 +874,10 @@ $("q").addEventListener("input", function(){ f.q = this.value.trim().toLowerCase
   $(id).addEventListener("change", function(){ f[id] = this.value; draw() });
 });
 ["rank1","freeonly","showbanned","favonly"].forEach(function(id){
-  $(id).addEventListener("change", function(){ f[id] = this.checked; draw(); tray() });
+  $(id).addEventListener("change", function(){
+    if (id == "favonly" && !this.checked) return showFavs(false);
+    f[id] = this.checked; draw(); tray();
+  });
 });
 $("rarities").addEventListener("change", function(e){
   var r = e.target.getAttribute("data-r");
@@ -973,19 +1040,28 @@ function cmpButtons() {
 }
 function tray() {
   var n = Object.keys(favs).length, h = "", s = planSums();
-  if (plan.length) h += '<button type="button" class="btn" data-open="plan">plan: ' + s.count + (s.count == 1 ? " item, " : " items, ") + s.points + (s.maxPoints ? " of " + s.maxPoints : "") + ' points' + (s.over ? ' <span class="over">over</span>' : '') + '</button>';
+  if (plan.length || plans.length > 1) h += '<button type="button" class="btn" data-open="plan">' + esc(plans[planAt].name) + ': ' + s.count + (s.count == 1 ? " item, " : " items, ") + s.points + (s.maxPoints ? " of " + s.maxPoints : "") + ' points' + (s.over ? ' <span class="over">over</span>' : '') + '</button>';
   if (cmp.length) h += '<button type="button" class="btn" data-open="cmp">compare (' + cmp.length + ')</button><button type="button" class="linkbtn" data-open="cmpclear">clear compare</button>';
-  if (n || f.favonly) h += '<button type="button" class="btn" data-open="fav">' + (f.favonly ? "show everything" : "favorites (" + n + ")") + '</button>';
+  if (n || f.favonly) h += '<button type="button" class="btn" data-open="fav">' + (f.favonly ? "turn off favorites" : "favorites (" + n + ")") + '</button>';
+  $("favopen").classList.toggle("on", f.favonly);
+  $("favopen").setAttribute("aria-pressed", f.favonly);
   $("tray").innerHTML = h;
   $("tray").hidden = !h;
   document.body.classList.toggle("traypad", !!h);
 }
 function showFavs(on) {
-  var sort = f.sort;
-  f = freshFilters();
-  f.sort = sort;
-  f.favonly = f.showbanned = meOff = on; // a favorite that got banned should still show up
-  showFilters(); showMe(); draw(); tray(); goTo(0);
+  if (on) {
+    var old = {f: f, meOff: meOff};
+    f = freshFilters();
+    f.sort = old.f.sort;
+    f.old = old; // what was on screen before, to go back to
+    f.favonly = f.showbanned = meOff = true; // a favorite that got banned should still show up
+  } else if (f.old) {
+    meOff = f.old.meOff;
+    f = f.old.f;
+  } else f.favonly = false;
+  showFilters(); showMe(); draw(); tray();
+  if (on) goTo(0);
 }
 function showCmp() {
   var its = cmp.map(function(s){ return BYSLUG[s] }), h;
@@ -1028,14 +1104,93 @@ function addPlan(it) {
   else plan.push({s: it.slug, q: 1, r: it.rarity, a: it.att, i: false});
   planChanged();
 }
-function planChanged() { save("plan", plan); tray(); if ($("plandlg").open) drawPlan() }
+function removePlan(slug) {
+  plan = plans[planAt].items = plan.filter(function(p){ return p.s != slug });
+  planChanged();
+}
+function planChanged() {
+  save("plans", {at: planAt, list: plans});
+  tray(); bagButtons();
+  if ($("plandlg").open) { drawPlan(); drawFound() }
+}
+function openPlan(i) {
+  planAt = i;
+  plan = plans[i].items;
+  planChanged();
+}
+function newPlan(name, items) {
+  if (plans.length >= 10) return;
+  for (var n = 1; !name; n++) if (!plans.some(function(p){ return p.name == "Loadout " + n })) name = "Loadout " + n;
+  plans.push({name: name.slice(0, 30), items: items});
+  openPlan(plans.length - 1);
+}
+function drawTabs() {
+  $("plantabs").innerHTML = plans.map(function(p, i){
+    return '<button type="button" class="btn' + (i == planAt ? " on" : "") + '" data-i="' + i + '" aria-pressed="' + (i == planAt) + '">' + esc(p.name) + '</button>';
+  }).join("") + (plans.length < 10 ? '<button type="button" class="linkbtn" data-i="new">new loadout</button>' : "");
+  if (document.activeElement != $("planname")) $("planname").value = plans[planAt].name;
+  $("plandup").hidden = plans.length >= 10;
+  $("plandel").hidden = plans.length < 2;
+}
+
+// the list under "add an item"
+var reading = {}, foundMax = 8;
+function searchItems(text) {
+  var all = ITEMS.filter(function(it){ return !it.banned }), words = flat(text).split(" ").filter(Boolean), top, hits;
+  if (!words.length) return [];
+  hits = all.filter(function(it){ return inText(it, words) });
+  if (!hits.length) {
+    words = words.map(fixWord);
+    hits = all.filter(function(it){ return inText(it, words) });
+  }
+  top = findItem(text) || findItem(words.join(" "));
+  if (top && !top.banned && hits.indexOf(top) < 0) hits.push(top);
+  function spot(it) { // best guess, then names, then type and tags, then item text
+    var n = " " + flat(it.name);
+    if (it == top) return 0;
+    if (n.indexOf(" " + words.join(" ")) == 0) return 1;
+    if (words.every(function(w){ return n.indexOf(" " + w) >= 0 })) return 2; // so "ring" isn't Arrow of Anchoring
+    return words.every(function(w){ return n.indexOf(w) >= 0 }) ? 3 : inHay(it, words) ? 4 : 5;
+  }
+  return hits.map(function(it){ return [spot(it), it] }).sort(function(a, b){ return a[0] - b[0] || a[1].name.localeCompare(b[1].name) }).map(function(x){ return x[1] });
+}
+function readBtn(where, it) {
+  var on = !!reading[where + it.slug];
+  return '<button type="button" class="readbtn" data-read="' + where + esc(it.slug) + '" aria-expanded="' + on + '"><span class="more" aria-hidden="true">' + (on ? "−" : "+") + '</span>' + esc(it.name) + '</button>';
+}
+function readHtml(it) {
+  return '<div class="reading">' + aboutHtml(it) + '<p class="golinks"><a href="#' + parseInt(it.slug, 10) + '">Show it in the index</a></p></div>';
+}
+function drawFound() {
+  var t = $("paddname").value, list = searchItems(t), rank = planSums().rank, h = "";
+  list.slice(0, foundMax).forEach(function(it){
+    var pts = (RAR[it.rarity] || RAR.Varies)[2], have = 0, a = [it.rarity == "Varies" ? "rarity varies" : it.rarity], w = [];
+    plan.forEach(function(p){ if (p.s == it.slug) have += p.q });
+    if (it.consumable) a.push("consumable");
+    else if (pts !== null) a.push(pts + (pts == 1 ? " point" : " points"));
+    if (it.att) a.push("attunement");
+    if (it.questOnly) w.push("quest reward only");
+    if (rank && CRAFT[it.rarity] && ORDER.indexOf(it.rarity) > topRarity(rank)) w.push("above your rank");
+    if (!classOk(it)) w.push("not for your class");
+    h += '<li data-slug="' + esc(it.slug) + '"><div class="foundrow">' + readBtn("find ", it) + '<span class="about">' + esc(a.join(", ")) + (w.length ? ' <span class="over">' + w.join(", ") + '</span>' : "") + (have ? ' <b>' + have + ' in this loadout</b>' : "") + '</span>' +
+      '<button type="button" class="btn" data-add aria-label="Add ' + esc(it.name) + '">add</button></div>' + (reading["find " + it.slug] ? readHtml(it) : "") + '</li>';
+  });
+  if (list.length > foundMax) h += '<li><button type="button" class="linkbtn" data-more>show more</button> <span class="status">(' + (list.length - foundMax) + ' left)</span></li>';
+  $("found").innerHTML = h;
+  $("paddnote").textContent = t.trim() && !list.length ? "nothing found (banned items aren't listed)" : "";
+}
+function refocus(box, sel) { var b = $(box).querySelector(sel); if (b) b.focus() }
+
 function drawPlan() {
   var s = planSums(), h = "";
+  drawTabs();
+  $("planline").textContent = s.points + (s.maxPoints ? " of " + s.maxPoints : "") + " points, " + s.cons + (s.maxCons ? " of " + s.maxCons : "") + " consumables, " + s.att + " of " + s.maxAtt + " attuned";
+  $("planline").classList.toggle("over", s.over);
   function limit(name, n, max, known) {
     var over = known && n > max;
     return '<tr><th scope="row">' + name + '</th><td>' + n + '</td><td>' + (known ? max : "-") + '</td><td' + (over ? ' class="over">over' : '>' + (known ? "ok" : "pick a level")) + '</td></tr>';
   }
-  if (!plan.length) h = '<p class="help">Nothing here yet. Add items with the box above, or open an item in the index and click "add to plan".</p>';
+  if (!plan.length) h = '<p class="help">Nothing here yet. Search for items above, or close this and use the bag button next to the star in the index.</p>';
   else {
     h = '<table id="limits"><thead><tr><th>Check</th><th>Bringing</th><th>Limit</th><th>Status</th></tr></thead><tbody>' +
       limit("Item points", s.points, s.maxPoints, s.maxPoints > 0) + limit("Consumables", s.cons, s.maxCons, s.maxCons > 0) +
@@ -1044,16 +1199,19 @@ function drawPlan() {
     h += '<div class="planscroll"><table id="planrows"><thead><tr><th>Item</th><th>Rarity</th><th>Points</th><th>Attuned</th><th>Infused</th><th>Qty</th><th></th></tr></thead><tbody>';
     plan.forEach(function(p, i){
       var it = BYSLUG[p.s], n = esc(it.name);
-      h += '<tr data-i="' + i + '"><td><a href="#' + parseInt(it.slug, 10) + '">' + n + '</a>' + (it.banned ? ' <span class="over">banned</span>' : "") + (it.consumable ? '<span class="kind">consumable</span>' : "") + '</td><td>';
+      var open = !!reading["plan " + it.slug];
+      h += '<tr data-i="' + i + '"' + (open ? ' class="hasread"' : "") + '><td>' + readBtn("plan ", it) + (it.banned ? ' <span class="over">banned</span>' : "") + (it.consumable ? '<span class="kind">consumable</span>' : "") + '</td><td>';
       if (!CRAFT[it.rarity]) h += '<select data-p="r" aria-label="Rarity of ' + n + '"><option value="Varies">pick one</option>' + Object.keys(CRAFT).map(function(r){ return '<option' + (r == p.r ? " selected" : "") + '>' + r + '</option>' }).join("") + '</select>';
       else h += esc(it.rarity);
       h += '</td><td data-l="points">' + planPoints(p) * p.q + '</td><td' + (it.att ? ' data-l="attuned"' : ' class="none"') + '>' + (it.att ? '<input type="checkbox" data-p="a" aria-label="Attuned to ' + n + '"' + (p.a ? " checked" : "") + '>' : "-") + '</td>' +
         '<td' + (it.consumable ? ' class="none"' : ' data-l="infused"') + '>' + (it.consumable ? "-" : '<input type="checkbox" data-p="i" aria-label="' + n + ' is an infusion"' + (p.i ? " checked" : "") + '>') + '</td>' +
         '<td data-l="qty"><input type="number" data-p="q" min="1" max="99" value="' + p.q + '" aria-label="How many ' + n + '"></td>' +
         '<td><button type="button" class="linkbtn" data-p="x" aria-label="Remove ' + n + '">remove</button></td></tr>';
+      if (open) h += '<tr><td colspan="7">' + readHtml(it) + '</td></tr>';
     });
-    h += '</tbody></table></div><div class="acts"><button type="button" class="btn" data-copy="items">copy items</button><button type="button" class="btn" data-copy="loadout">copy loadout</button><button type="button" class="btn" data-copy="chat">copy for Discord</button><button type="button" class="linkbtn" data-copy="clear">clear the plan</button></div>' +
-      '<p class="help"><b>Into the Player Log (v4.5), on the Loadout tab:</b> "copy items" goes in the first empty Item cell (column A), for items that aren\'t on your list yet. "copy loadout" goes in the first empty Loadout A cell (column M). The links fill in on their own.</p>';
+    h += '</tbody></table></div><div class="acts"><button type="button" class="btn" data-copy="items">copy items</button><button type="button" class="btn" data-copy="loadout">copy loadout</button><button type="button" class="btn" data-copy="chat">copy for Discord</button><button type="button" class="linkbtn" data-copy="clear">clear this loadout</button></div>' +
+      '<p class="help"><b>Into the Player Log (v4.5), on the Loadout tab:</b> "copy items" goes in the first empty Item cell (column A), for items that aren\'t on your list yet. "copy loadout" goes in the first empty cell under Loadout A, B or C (columns M, O and Q). The links fill in on their own.</p>' +
+      '<p class="help">Level, prestige, rank and attunement slots are the same for all your loadouts.</p>';
   }
   $("planbody").innerHTML = h;
 }
@@ -1065,7 +1223,7 @@ function planCopy(kind) {
   if (kind == "loadout") return plan.map(function(p){ return BYSLUG[p.s].name + "\t" + p.q }).join("\n");
   var s = planSums();
   function text(links) {
-    return "**Loadout plan** (" + s.points + (s.maxPoints ? " of " + s.maxPoints : "") + " points)\n" + plan.map(function(p){
+    return "**" + plans[planAt].name + "** (" + s.points + (s.maxPoints ? " of " + s.maxPoints : "") + " points)\n" + plan.map(function(p){
       var it = BYSLUG[p.s];
       return "- " + (links ? "[" + it.name + "](<" + itemLink(it) + ">)" : it.name) + (p.q > 1 ? " " + p.q + "x" : "") + (p.a ? " **A**" : "") + (p.i ? " (infused)" : "");
     }).join("\n");
@@ -1093,17 +1251,16 @@ function between(n, lo, hi) { return Math.min(hi, Math.max(lo, Math.floor(+n) ||
   if (CLASSES.indexOf(me.cls) < 1) me.cls = "";
   if (CLASSES.indexOf(me.cls2) < 1) me.cls2 = "";
   me.lvl = between(me.lvl, 0, 12); me.prestige = between(me.prestige, 0, 8); me.rank = between(me.rank, 0, 3); me.slots = between(me.slots, 0, 5);
-  plan.forEach(function(x){
+  plans.forEach(function(pl){ pl.items.forEach(function(x){
     var it = BYSLUG[x.s];
     x.q = between(x.q, 1, 99); x.a = !!x.a && it.att; x.i = !!x.i;
     if (CRAFT[it.rarity] || !CRAFT[x.r]) x.r = it.rarity;
-  });
+  }) });
 
-  $("itemnames").innerHTML = ITEMS.filter(function(it){ return !it.banned }).map(function(it){ return '<option value="' + esc(it.name) + '">' }).join("");
   $("news").innerHTML = "<h2>What's new</h2>" + NEWS.map(function(n){ return "<h3>" + n[0] + "</h3><ul>" + n[1].map(function(x){ return "<li>" + esc(x) + "</li>" }).join("") + "</ul>" }).join("");
   showMe(); tray();
 })();
-function meChanged() { save("me", me); showMe(); draw(); tray(); if ($("plandlg").open) drawPlan() }
+function meChanged() { save("me", me); showMe(); draw(); tray(); if ($("plandlg").open) { drawPlan(); drawFound() } }
 ["mecls","mecls2"].forEach(function(id){
   $(id).addEventListener("change", function(){
     me[id == "mecls" ? "cls" : "cls2"] = this.value;
@@ -1121,13 +1278,14 @@ $("mecasts").addEventListener("change", function(){ me.casts = this.checked; meC
 $("meon").addEventListener("change", function(){ me.on = this.checked; meOff = false; meChanged() });
 
 // buttons
-$("planopen").onclick = function(){ drawPlan(); openDlg("plandlg") };
-$("favopen").onclick = function(){ showFavs(true) };
+function showPlan() { drawPlan(); drawFound(); openDlg("plandlg") }
+$("planopen").onclick = showPlan;
+$("favopen").onclick = function(){ showFavs(!f.favonly) };
 $("newsopen").onclick = function(){ $("news").hidden = !$("news").hidden; this.setAttribute("aria-expanded", !$("news").hidden) };
 $("sharebtn").onclick = function(){ copy(searchLink(), this) };
 $("tray").addEventListener("click", function(e){
   var b = e.target.closest("[data-open]"), k = b && b.getAttribute("data-open");
-  if (k == "plan") { drawPlan(); openDlg("plandlg") }
+  if (k == "plan") showPlan();
   if (k == "cmp") { showCmp(); openDlg("cmpdlg") }
   if (k == "cmpclear") { cmp = []; cmpButtons(); tray() }
   if (k == "fav") showFavs(!f.favonly);
@@ -1139,12 +1297,46 @@ $("cmpbody").addEventListener("click", function(e){
   var s = e.target.getAttribute("data-uncmp");
   if (s) { cmp.splice(cmp.indexOf(s), 1); showCmp(); cmpButtons(); tray() }
 });
-$("padd").onsubmit = function(e){
-  e.preventDefault();
-  var t = $("paddname").value.trim(), it = t && findItem(t);
-  $("paddnote").textContent = !t ? "" : it ? "added " + it.name : "no item like that, check the name";
-  if (it) { addPlan(it); $("paddname").value = "" }
+$("plantabs").addEventListener("click", function(e){
+  var i = e.target.getAttribute("data-i");
+  if (i === null) return;
+  if (i == "new") newPlan("", []); else openPlan(+i);
+  refocus("plantabs", '[data-i="' + planAt + '"]');
+});
+$("planname").addEventListener("input", function(){
+  plans[planAt].name = this.value.trim() || "Loadout " + (planAt + 1);
+  planChanged();
+});
+$("planname").addEventListener("change", function(){ this.value = plans[planAt].name });
+$("plandup").onclick = function(){
+  newPlan(plans[planAt].name.slice(0, 25) + " copy", JSON.parse(JSON.stringify(plan)));
 };
+$("plandel").onclick = function(){
+  if (!confirm("Delete " + plans[planAt].name + "?")) return;
+  plans.splice(planAt, 1);
+  openPlan(Math.max(0, planAt - 1));
+};
+$("paddname").addEventListener("input", function(){ foundMax = 8; drawFound() });
+$("padd").onsubmit = function(e){ // enter adds it if it's clear which one you mean
+  e.preventDefault();
+  var t = $("paddname").value.trim(), list = t ? searchItems(t) : [], it = list.length == 1 ? list[0] : t && findItem(t);
+  if (it && !it.banned) { addPlan(it); $("paddnote").textContent = "added " + it.name }
+  else if (list.length) $("paddnote").textContent = "pick one from the list";
+};
+$("found").addEventListener("click", function(e){
+  var li = e.target.closest("li"), read = e.target.closest("[data-read]"), k;
+  if (read) {
+    k = read.getAttribute("data-read");
+    reading[k] = !reading[k];
+    drawFound();
+    refocus("found", '[data-read="' + k + '"]');
+  } else if (e.target.hasAttribute("data-add")) {
+    k = li.getAttribute("data-slug");
+    addPlan(BYSLUG[k]);
+    refocus("found", 'li[data-slug="' + k + '"] [data-add]');
+  } else if (e.target.hasAttribute("data-more")) { foundMax += 20; drawFound() }
+  else if (e.target.closest('a[href^="#"]')) $("plandlg").close();
+});
 $("planbody").addEventListener("change", function(e){
   var k = e.target.getAttribute("data-p"), tr = e.target.closest("tr[data-i]");
   if (!k || !tr) return;
@@ -1157,11 +1349,17 @@ $("planbody").addEventListener("change", function(e){
   if (again) again.focus();
 });
 $("planbody").addEventListener("click", function(e){
-  var c = e.target.getAttribute("data-copy");
+  var c = e.target.getAttribute("data-copy"), read = e.target.closest("[data-read]");
+  if (read) {
+    var k = read.getAttribute("data-read");
+    reading[k] = !reading[k];
+    drawPlan();
+    return refocus("planbody", '[data-read="' + k + '"]');
+  }
   if (e.target.getAttribute("data-p") == "x") { plan.splice(+e.target.closest("tr").getAttribute("data-i"), 1); planChanged() }
-  else if (c == "clear") { if (confirm("Clear the whole plan?")) { plan = []; planChanged() } }
+  else if (c == "clear") { if (confirm("Take everything out of " + plans[planAt].name + "?")) { plan = plans[planAt].items = []; planChanged() } }
   else if (c) copy(planCopy(c), e.target);
-  else if (e.target.closest("a")) $("plandlg").close();
+  else if (e.target.closest('a[href^="#"]')) $("plandlg").close();
 });
 function clickTag(t) {
   var at = f.tags.indexOf(t);
@@ -1173,7 +1371,8 @@ $("chips").addEventListener("click", function(e){ var t = e.target.getAttribute(
 function rowAction(b) {
   var slug = b.closest("tr").getAttribute("data-slug"), it = BYSLUG[slug], a = b.getAttribute("data-act");
   if (a == "fav") toggleFav(slug);
-  if (a == "plan") { addPlan(it); flash(b, "added") }
+  if (a == "plan") { addPlan(it); flash(b, "added to " + plans[planAt].name) }
+  if (a == "bag") { if (inPlan(slug)) removePlan(slug); else addPlan(it) }
   if (a == "cmp") toggleCmp(slug, b);
   if (a == "link") copy(itemLink(it), b);
   if (a == "report") copy(reportText(it), b, "copied, paste it in Discord");
