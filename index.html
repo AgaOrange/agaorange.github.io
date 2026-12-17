@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>if (location.pathname.indexOf("/Aurora-Items") == 0) location.replace("/" + location.hash); // old address</script>
 <script>try { var th = localStorage.getItem("theme"); if (th) document.documentElement.setAttribute("data-theme", th) } catch (e) {}</script>
 <title>Project Aurora Item Index</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -175,6 +176,76 @@ tr.detail .text th,tr.detail .text td{padding:4px 12px 4px 0;white-space:normal;
 #themebtn{float:right;margin:2px 0 8px 12px;font:inherit;font-size:14px;color:var(--title);background:none;border:1px solid var(--title);border-radius:3px;padding:2px 10px;cursor:pointer}
 #themebtn:hover{background:rgba(255,255,255,.08)}
 tr.hit td.item{box-shadow:inset 4px 0 0 var(--gold)}
+
+/* my character, tags, favorites, planner */
+#me{padding:10px 0 12px;border-bottom:1px solid var(--rule)}
+#mehid{color:var(--faint);font-size:15px}
+.pair{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.linkbtn{font:inherit;font-size:15px;background:none;border:0;padding:0;color:var(--link);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.headbtns{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.headbtns button{font:inherit;font-size:15px;color:var(--title);background:none;border:1px solid var(--title);border-radius:3px;padding:3px 12px;cursor:pointer}
+.headbtns button:hover{background:rgba(255,255,255,.08)}
+#news{margin:0 0 6px;padding:10px 14px;border-left:3px solid var(--gold);background:color-mix(in srgb,var(--field) 60%,transparent)}
+#news h2{font-size:17px;margin:0 0 4px;color:var(--head2)}
+#news h3{font-size:15px;margin:10px 0 2px;color:var(--head2)}
+#news ul{margin:0;padding-left:20px;font-size:15px}
+.tag{font:inherit;background:none;border:0;padding:0;color:inherit;text-align:left;cursor:pointer}
+.tag:hover{color:var(--link);text-decoration:underline;text-underline-offset:3px}
+.tag.on{color:var(--link);font-weight:700}
+#chips button{font:inherit;font-size:14px;color:var(--ink);background:var(--field);border:1px solid var(--fieldline);border-radius:3px;padding:1px 8px;margin:0 6px 4px 0;cursor:pointer}
+#searchnote{margin:12px 0 0;font-style:italic;color:var(--faint)}
+tr.part td{padding:22px 6px 4px;border-bottom:2px solid var(--gold);color:var(--head2);font-weight:700}
+.morecell{white-space:nowrap}
+.star{font-size:18px;line-height:1;width:26px;height:26px;padding:0;margin-right:4px;background:none;border:0;color:var(--faint);cursor:pointer}
+.star.on{color:var(--gold)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.btn{font:inherit;font-size:14px;color:var(--head);background:var(--field);border:1px solid var(--fieldline);border-radius:4px;padding:3px 10px;cursor:pointer}
+.btn:hover{border-color:var(--link)}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+#tray{position:fixed;left:0;right:0;bottom:0;z-index:6;max-width:1480px;margin:0 auto;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;
+  padding:8px 22px;background:var(--paper);border:1px solid #000;border-bottom:0;border-top:2px solid var(--gold);box-shadow:0 -6px 10px -6px rgba(0,0,0,.45)}
+#tray[hidden]{display:none}
+body.traypad{padding-bottom:60px}
+.over{color:var(--red);font-weight:700}
+dialog{width:min(1100px,calc(100vw - 24px));max-height:calc(100vh - 40px);padding:0 20px 20px;color:var(--ink);background:var(--paper);border:1px solid #000;border-top:3px solid var(--gold);overflow:auto}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+.dlghead{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0 10px;background:var(--paper);border-bottom:2px solid var(--gold);margin-bottom:12px}
+.dlghead h2{font-family:"Libre Baskerville",Georgia,serif;font-size:21px;margin:0;color:var(--head2)}
+dialog .line{margin-bottom:10px}
+dialog input[type=number]{font:inherit;font-size:15px;width:8ch;color:var(--ink);background:var(--field);border:1px solid var(--fieldline);border-radius:4px;padding:4px 6px}
+#limits{width:auto;margin:4px 0 14px}
+#limits td,#limits th{padding:4px 22px 4px 0;vertical-align:baseline}
+.planscroll{overflow-x:auto}
+dialog tbody th{border-bottom:1px solid var(--rule)}
+#planrows td{vertical-align:middle;padding:6px 10px 6px 0}
+#planrows th{padding-left:0;padding-right:10px}
+.help{font-size:15px;color:var(--faint);max-width:80ch;margin:10px 0 0}
+#cmpbody{overflow-x:auto}
+#cmpbody table{table-layout:fixed}
+#cmpbody th,#cmpbody td{padding:8px 14px 8px 0;white-space:normal;overflow-wrap:break-word}
+#cmpbody tr > th:first-child{width:104px;font-size:15px;vertical-align:top}
+#cmpbody .text table{table-layout:auto;min-width:0}
+@media (max-width:760px){
+  .item{padding-right:72px}
+  #me{padding-top:0}
+  #tray{padding:8px 14px}
+  dialog{padding:0 14px 16px}
+  dialog table{display:table}
+  dialog thead{display:table-header-group}
+  dialog tbody{display:table-row-group}
+  dialog tr,dialog tbody tr:not(.letter){display:table-row;padding:0;border:0}
+  dialog th,dialog td{display:table-cell;border-bottom:1px solid var(--rule)}
+  #limits{width:100%}
+  #limits td,#limits th{padding-right:8px}
+  #planrows thead{display:none}
+  #planrows tbody tr:not(.letter){display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:10px 0;border-bottom:1px solid var(--rule)}
+  #planrows td{display:block;border:0;padding:0}
+  #planrows td:first-child{flex-basis:100%}
+  #planrows td[data-l]:before{content:attr(data-l) " ";color:var(--faint);font-size:14px}
+  #planrows td.none{display:none}
+  #cmpbody tr > th:first-child{width:94px;font-size:14px}
+  #cmpbody th,#cmpbody td{padding-right:8px;font-size:14px}
+}
 </style>
 </head>
 <body>
@@ -184,18 +255,37 @@ tr.hit td.item{box-shadow:inset 4px 0 0 var(--gold)}
   <h1>Project Aurora Item Index</h1>
   <p class="lede">All the magic items from the books we're allowed in Aurora West Marches, with item points and the ban list already sorted out. Click a row to open its details, or click a name to go straight to D&amp;D Beyond.</p>
   <p id="tally"></p>
+  <div class="headbtns">
+    <button type="button" id="planopen">loadout planner</button>
+    <button type="button" id="favopen">favorites</button>
+    <button type="button" id="newsopen" aria-expanded="false">what's new</button>
+  </div>
 </header>
 
 <div id="mini">
-  <label for="q2">Find</label> <input type="search" id="q2" placeholder="name, type or tag">
+  <label for="q2">Find</label> <input type="search" id="q2" placeholder="name, tag or item text">
   <span id="ministatus"></span>
   <button type="button" id="miniclear">clear</button>
   <button type="button" id="morefilters">all filters</button>
   <div id="minijump"></div>
 </div>
+<div id="news" hidden></div>
+
+<div id="me" class="line">
+  <span class="lbl">My character</span>
+  <span class="pair"><label for="mecls">Class</label> <select id="mecls"><option value="">pick one</option></select></span>
+  <span class="pair"><label for="mecls2">Second class</label> <select id="mecls2"><option value="">none</option></select></span>
+  <span class="pair"><label for="melvl">Level</label> <select id="melvl"><option value="">any</option></select></span>
+  <span class="checks">
+    <label><input type="checkbox" id="mecasts">casts spells</label>
+    <label><input type="checkbox" id="meon">only show what I can use</label>
+  </span>
+  <span id="mehid"></span>
+</div>
+
 <form id="find" aria-label="Filter the index">
   <div class="line">
-    <label for="q">Find</label> <input type="search" id="q" placeholder="name, type or tag">
+    <label for="q">Find</label> <input type="search" id="q" placeholder="name, tag or item text">
     <label for="book">Book</label> <select id="book"><option value="all">any book</option></select>
     <label for="legal">From</label>
     <select id="legal">
@@ -228,12 +318,16 @@ tr.hit td.item{box-shadow:inset 4px 0 0 var(--gold)}
       <label><input type="checkbox" id="rank1">Rank 1 only</label>
       <label><input type="checkbox" id="freeonly">free to read</label>
       <label><input type="checkbox" id="showbanned">show banned items</label>
+      <label><input type="checkbox" id="favonly">favorites only</label>
     </span>
     <span class="status"><b id="shown">0</b> of <b id="total">0</b> shown</span>
     <button type="button" id="clearbtn">clear</button>
+    <button type="button" id="sharebtn" class="linkbtn">copy link to this search</button>
   </div>
+  <div class="line" id="chipline" hidden><span class="lbl">Tags</span> <span id="chips"></span></div>
   <div id="jump" aria-label="Jump to letter"></div>
 </form>
+<p id="searchnote" role="status" hidden></p>
 
 <div class="scroll">
   <table>
@@ -254,6 +348,9 @@ tr.hit td.item{box-shadow:inset 4px 0 0 var(--gold)}
     <li>Griffon's Saddlebag items were first written up from the creator's free Tumblr and Reddit posts, then checked against the actual Book Two.</li>
     <li>Adventure books only count for the items on the Allowed Adventure Items List, so anything off that list is hidden with the banned items. Checked against World Anvil on 2026-11-04 (ban list updated 2026-08-02, adventure list updated 2026-04-27). Saddlebag Book Two is items only. Only 2014 books, nothing from 2024.</li>
     <li>Attuned by only shows items locked to that class. Anything any spellcaster can attune to is under "any spellcaster", so check that one too if you're a caster.</li>
+    <li>"Only show what I can use" hides class-locked items and anything above your level's rank (1 to 4 is Rank 1, 5 to 8 is Rank 2, 9 to 12 is Rank 3). Race, alignment and ability score requirements aren't checked, so read those yourself.</li>
+    <li>Crafting costs follow the Downtime rules. Hiring a tool proficiency is 25 gp a week on top. Check the pinned exceptions in the crafting channel before you start, not everything can be crafted.</li>
+    <li>Your character, favorites and loadout plan are saved in this browser only. Clearing your browser data removes them.</li>
     <li>"free to read" items open on DDB without owning the book. Book Two items go to the publisher's free posts. Everything else needs the book shared in your campaign.</li>
     <li>Item details: the basic DMG items that are in the SRD show the full text. Everything else is a summary that keeps the rules, numbers and tables but skips the flavor text. Books we don't have shared in the campaign (Bigby's, Strixhaven, Spelljammer and a few others) only get a short summary that couldn't be checked against the book.</li>
     <li>This work includes material taken from the System Reference Document 5.1 ("SRD 5.1") by Wizards of the Coast LLC, available at <a href="https://dnd.wizards.com/resources/systems-reference-document">dnd.wizards.com/resources/systems-reference-document</a>. The SRD 5.1 is licensed under the <a href="https://creativecommons.org/licenses/by/4.0/legalcode">Creative Commons Attribution 4.0 International License</a>.</li>
@@ -263,6 +360,29 @@ tr.hit td.item{box-shadow:inset 4px 0 0 var(--gold)}
   </ul>
 </div>
 </div>
+
+<div id="tray" hidden></div>
+
+<dialog id="plandlg" aria-labelledby="planh">
+  <div class="dlghead"><h2 id="planh">Loadout planner</h2><button type="button" class="btn" data-close="plandlg">close</button></div>
+  <div class="line">
+    <span class="pair"><label for="plvl">Level</label> <select id="plvl"><option value="">pick one</option></select></span>
+    <span class="pair"><label for="pprest">Prestige</label> <select id="pprest"></select></span>
+    <span class="pair"><label for="prank">Quest rank</label> <select id="prank"><option value="0">from my level</option><option value="1">Rank 1</option><option value="2">Rank 2</option><option value="3">Rank 3</option></select></span>
+    <span class="pair"><label for="pslots">Extra attunement slots</label> <input type="number" id="pslots" min="0" max="5" value="0"></span>
+  </div>
+  <form id="padd" class="line">
+    <label for="paddname">Add an item</label> <input type="search" id="paddname" list="itemnames" placeholder="item name" autocomplete="off">
+    <button type="submit" class="btn">add</button> <span id="paddnote" class="status" role="status"></span>
+  </form>
+  <datalist id="itemnames"></datalist>
+  <div id="planbody"></div>
+</dialog>
+
+<dialog id="cmpdlg" aria-labelledby="cmph">
+  <div class="dlghead"><h2 id="cmph">Compare</h2><button type="button" class="btn" data-close="cmpdlg">close</button></div>
+  <div id="cmpbody"></div>
+</dialog>
 
 <script>
 // item data (from DDB)
@@ -296,8 +416,182 @@ var opened = {}; // items with their details open, these stay open when the list
 var BYSLUG = {};
 ITEMS.forEach(function(i){ BYSLUG[i.slug] = i });
 
-var f = {q:"", book:"all", legal:"all", att:"any", who:"any", cat:"all", sort:"name", rar:[], rank1:false, freeonly:false, showbanned:false};
+function freshFilters() {
+  return {q:"", book:"all", legal:"all", att:"any", who:"any", cat:"all", sort:"name", rar:[], tags:[], rank1:false, freeonly:false, showbanned:false, favonly:false};
+}
+var f = freshFilters();
 var CLASSES = ["spellcaster","artificer","barbarian","blood hunter","bard","cleric","druid","fighter","monk","paladin","ranger","rogue","sorcerer","warlock","wizard"];
+
+// newest first, shown under "what's new"
+var NEWS = [
+  ["December 17, 2026", [
+    "Loadout planner: build a loadout, check it against your limits and copy it into the Player Log",
+    "Pick your class and level to hide items you can't use",
+    "Search also looks inside the item text, fixes small typos and knows that a Rapier +1 is a Weapon, +1",
+    "Click a tag to see everything with that tag",
+    "Crafting weeks, gold and component on each item",
+    "Favorites, compare, copy link, links to a search and a way to report mistakes"
+  ]],
+  ["December 16, 2026", ["The index moved to agaorange.github.io, old links still work", "Player Log links open the item they're for"]],
+  ["November 30, 2026", ["Staff ruling update: the 2024 Flame Tongue is out, Flame Tongue Gem added, Luxon Beacon banned"]]
+];
+
+// rarity: [weeks, gold, component CR, component price]
+var CRAFT = {
+  "Common": [1, 50, "1-3", 25],
+  "Uncommon": [2, 200, "4-8", 100],
+  "Rare": [8, 2000, "9-12", 1000],
+  "Very Rare": [25, 10000, "13-18", 10000],
+  "Legendary": [50, 100000, "19+", 50000]
+};
+var NOCRAFT = ["Deck of Wonder", "Robe of Useful Items"]; // named in the crafting exceptions
+
+var HOME = "https://agaorange.github.io/";
+function itemLink(it) { return HOME + "#" + parseInt(it.slug, 10) }
+
+// saved on this device only
+function load(key, other) {
+  try { var v = JSON.parse(localStorage.getItem(key)); return v === null ? other : v } catch (e) { return other }
+}
+function save(key, v) { try { localStorage.setItem(key, JSON.stringify(v)) } catch (e) {} }
+
+var favs = {}, plan = [], cmp = [];
+var me = {cls:"", cls2:"", lvl:0, casts:false, on:false, prestige:0, rank:0, slots:0};
+(function(){
+  var a = load("favs", []), p = load("plan", []), m = load("me", {});
+  if (Array.isArray(a)) a.forEach(function(s){ if (BYSLUG[s]) favs[s] = 1 });
+  if (Array.isArray(p)) plan = p.filter(function(x){ return x && BYSLUG[x.s] });
+  if (m) for (var k in me) if (typeof m[k] == typeof me[k]) me[k] = m[k];
+})();
+var meOff = false; // set when a shared link is open, so the character filter can't hide what it points to
+
+function rankOf() { return me.lvl ? (me.lvl < 5 ? 1 : me.lvl < 9 ? 2 : 3) : 0 }
+function topRarity(rank) { return rank == 1 ? 1 : rank == 2 ? 2 : 4 } // spot in ORDER
+
+function canUse(it) {
+  if (me.lvl && it.rarity != "Varies" && ORDER.indexOf(it.rarity) > topRarity(rankOf())) return false;
+  if (!it.att || !it.by || !me.cls) return true;
+  if (it.attx && it.attx.indexOf(" or ") > 0) return true; // "a druid, ranger, or fey creature"
+  return it.by.some(function(c){ return c == me.cls || c == me.cls2 || (c == "spellcaster" && me.casts) });
+}
+
+function tagsOf(it) {
+  if (!it.taglist) it.taglist = it.tags.replace(/, Piercing, and /g, "; Piercing; and ").split(", ")
+    .map(function(t){ return t.replace(/; /g, ", ").trim() }).filter(Boolean);
+  return it.taglist;
+}
+
+// search
+function flat(t) {
+  return String(t).toLowerCase().replace(/[‘’']/g, "").replace(/[^a-z0-9+]+/g, " ").trim();
+}
+function hayOf(it) {
+  if (!it.hay) it.hay = flat([it.name, it.type, it.tags, it.srcFull.join(" "), (it.by || []).join(" ")].join(" "));
+  return it.hay;
+}
+function textOf(it) {
+  if (!it.txt) it.txt = " " + flat((SRD[it.slug] || HBT[it.slug] || SUM[it.slug] || "").replace(/<[^>]+>/g, " ").replace(/&[a-z#0-9]+;/g, " "));
+  return it.txt;
+}
+function inHay(it, words) { return words.every(function(w){ return hayOf(it).indexOf(w) >= 0 }) }
+function inText(it, words) {
+  return words.every(function(w){ return hayOf(it).indexOf(w) >= 0 || textOf(it).indexOf(" " + w) >= 0 });
+}
+
+// how many letters apart two words are, gives up after max
+function apart(a, b, max) {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  var two = [], one = [], now, i, j;
+  for (j = 0; j <= b.length; j++) one[j] = j;
+  for (i = 1; i <= a.length; i++) {
+    now = [i];
+    for (j = 1; j <= b.length; j++) {
+      now[j] = Math.min(one[j] + 1, now[j-1] + 1, one[j-1] + (a[i-1] == b[j-1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i-1] == b[j-2] && a[i-2] == b[j-1]) now[j] = Math.min(now[j], two[j-2] + 1);
+    }
+    two = one; one = now;
+  }
+  return one[b.length];
+}
+var VOCAB = null;
+function fixWord(w) {
+  if (w.length < 4 || /\d/.test(w)) return w;
+  if (ITEMS.some(function(it){ return inText(it, [w]) })) return w;
+  if (!VOCAB) {
+    var seen = {};
+    ITEMS.forEach(function(it){ flat(it.name + " " + it.type + " " + it.tags).split(" ").forEach(function(x){ if (x.length > 3) seen[x] = 1 }) });
+    VOCAB = Object.keys(seen);
+  }
+  var max = w.length < 6 ? 1 : 2, best = w, score = max + 1;
+  VOCAB.forEach(function(x){
+    var d = apart(w, x, max);
+    if (d > max) return;
+    if (x[0] != w[0]) d += .5;
+    if (d < score) { score = d; best = x }
+  });
+  return best;
+}
+
+// the item a name most likely means, same matching as the Player Log:
+// "Rapier +1" is Weapon, +1 and "Greater Healing Potion" is Potions of Healing
+function nameWords(t) {
+  return flat(String(t).replace(/['’]s\b/g, "")).split(" ").filter(function(w){ return w && ["of","the","a","an","and"].indexOf(w) < 0 })
+    .map(function(w){ return w.length > 3 && /s$/.test(w) && !/ss$/.test(w) ? w.slice(0, -1) : w });
+}
+function noBrackets(t) { return String(t).replace(/\s*[\(\[][^\)\]]*[\)\]]/g, "").trim() }
+var NAMES = null;
+function findItem(name) {
+  if (!NAMES) {
+    NAMES = {exact: {}, all: []};
+    ITEMS.forEach(function(it){ var k = nameWords(it.name).join(" "); if (!NAMES.exact[k]) NAMES.exact[k] = it });
+    ITEMS.forEach(function(it){
+      var k = nameWords(noBrackets(it.name)).join(" "), w = nameWords(it.name);
+      if (k && !NAMES.exact[k]) NAMES.exact[k] = it;
+      if (w.length > 1 && !/\+\s*\d/.test(it.name)) NAMES.all.push([w, it]);
+    });
+  }
+  var base = noBrackets(name), found = NAMES.exact[nameWords(name).join(" ")] || NAMES.exact[nameWords(base).join(" ")];
+  if (found) return found;
+  var plus = /\+\s*([123])\b/.exec(name);
+  if (plus) {
+    // "Wand of the War Mage +1" has its own page
+    found = NAMES.exact[nameWords(base.replace(plus[0], " ")).join(" ")];
+    if (found) return found;
+    var kind = /\bshield\b/i.test(name) ? "shield" : /\b(arrows?|bolts?|ammunition|bullets?|needles?)\b/i.test(name) ? "ammunition" :
+      /\b(armor|armour|mail|plate|leather|hide|breastplate|splint|chain|padded)\b/i.test(name) ? "armor" : "weapon";
+    return NAMES.exact[kind + " +" + plus[1]] || null;
+  }
+  var have = nameWords(base), best = null, tie = false;
+  // "Flame Tongue Gem" is one name inside a longer one
+  if (have.length > 1) {
+    var inside = NAMES.all.filter(function(x){ return have.every(function(w){ return x[0].indexOf(w) >= 0 }) });
+    if (inside.length == 1) return inside[0][1];
+  }
+  NAMES.all.forEach(function(x){
+    if (!x[0].every(function(w){ return have.indexOf(w) >= 0 })) return;
+    if (!best || x[0].length > best[0].length) { best = x; tie = false }
+    else if (x[0].length == best[0].length) tie = true;
+  });
+  return best && !tie ? best[1] : null;
+}
+
+// crafting
+function gp(n) { return n.toLocaleString("en-US") + " gp" }
+function craftText(it) {
+  if (it.banned || it.questOnly) return "";
+  if (NOCRAFT.indexOf(it.name) >= 0) return "can't be crafted";
+  // potions, scrolls, ammunition and spellwrought tattoos take half
+  var half = /^(potion|scroll)/i.test(it.type) || /^Spellwrought Tattoo/.test(it.name) ||
+    (/^weapon/i.test(it.type) && (it.consumable || /ammunition|arrow|bolt\)/i.test(it.type)));
+  var c = CRAFT[it.rarity];
+  if (!c) return "depends on its rarity" + (half ? ", takes half the usual gold and weeks" : "");
+  var w = half ? c[0] / 2 : c[0], g = half ? c[1] / 2 : c[1];
+  var out = w < 1 ? "1 week (makes 2), " + gp(g) + " each" : Math.ceil(w) + (Math.ceil(w) == 1 ? " week, " : " weeks, ") + gp(g);
+  out += ", and a component from a CR " + c[2] + " creature (or " + gp(c[3]) + ")";
+  if (/^armor/i.test(it.type)) out += ". Add 75% of the normal armor's price if you don't already have it";
+  if (/\+[23]$/.test(it.name)) out += ". Costs less gold if you upgrade a +" + (it.name.slice(-1) - 1);
+  return out;
+}
 
 function byText(by) {
   return by.map(function(c){ return c == "spellcaster" ? "any spellcaster" : c }).join(", ");
@@ -326,10 +620,10 @@ function keep(it) {
   else if (f.cat != "all" && kindOf(it) != f.cat) return false;
   if (f.rank1 && ["Common","Uncommon","Varies"].indexOf(it.rarity) < 0) return false;
   if (f.freeonly && !it.free && !it.gsb2) return false;
-  if (f.q) {
-    var hay = (it.name+" "+it.type+" "+it.tags+" "+it.srcFull.join(" ")+" "+(it.by || []).join(" ")).toLowerCase();
-    var words = f.q.split(/\s+/);
-    for (var i=0;i<words.length;i++) if (hay.indexOf(words[i]) < 0) return false;
+  if (f.favonly && !favs[it.slug]) return false;
+  if (f.tags.length) {
+    var have = tagsOf(it);
+    if (!f.tags.every(function(t){ return have.indexOf(t) >= 0 })) return false;
   }
   return true;
 }
@@ -340,11 +634,13 @@ function nameUrl(it) { return it.ddb ? waUrl(it) : ddbUrl(it) }
 function hasPost(it) { return it.post || (it.rd && it.rd.indexOf("/search/") < 0) }
 function postUrl(it) { return it.rd ? it.rd : "https://the-griffons-saddlebag.tumblr.com/" + (it.post ? "post/" + it.post : "search/" + encodeURIComponent(it.name)) }
 
+function attText(it) { return it.att ? (it.attx ? "yes, by " + it.attx : it.by ? "yes, by " + byText(it.by) : "yes") : "no" }
+
 function detailRow(it) {
   var facts = [["Type", it.type],
-    ["Attunement", it.att ? (it.attx ? "yes, by " + it.attx : it.by ? "yes, by " + byText(it.by) : "yes") : "no"], ["Book", it.srcFull.join(", ")]];
+    ["Attunement", attText(it)], ["Book", it.srcFull.join(", ")], ["Crafting", craftText(it)]];
   if (it.tags) facts.push(["Tags", it.tags]);
-  var h = '<tr class="detail"><td colspan="7">';
+  var h = '<tr class="detail" data-slug="' + esc(it.slug) + '"><td colspan="7">';
   if (it.banned) h += '<p class="warn">Banned in Aurora' + (it.banWhy == "artifact" ? " (artifact)." : it.banWhy == "vestige" ? " (vestige)." : it.banWhy == "not on list" ? " (not on the Allowed Adventure Items List)." : ".") + '</p>';
   if (it.questOnly) h += '<p class="warn">Quest reward only.</p>';
   if (it.mine) h += '<p class="mine"><b>Note:</b> ' + esc(it.mine) + '</p>';
@@ -363,7 +659,10 @@ function detailRow(it) {
   else h += '<a href="' + ddbUrl(it) + '" target="_blank" rel="noopener">Open on D&amp;D Beyond</a>';
   if (it.wa) h += '<a href="' + waUrl(it) + '" target="_blank" rel="noopener">Full text on World Anvil</a>';
   if (it.gsb2) h += '<a href="' + postUrl(it) + '" target="_blank" rel="noopener">' + (hasPost(it) ? "Publisher\'s free post" : "Search the publisher\'s posts") + '</a>';
-  return h + '</p></td></tr>';
+  h += '</p><div class="acts">';
+  if (!it.banned) h += '<button type="button" class="btn" data-act="plan">add to plan</button>';
+  return h + '<button type="button" class="btn" data-act="cmp">' + cmpWord(it.slug) + '</button><button type="button" class="btn" data-act="link">copy link</button>' +
+    '<button type="button" class="btn" data-act="report">report a mistake</button></div></td></tr>';
 }
 
 function rowHtml(it) {
@@ -391,22 +690,60 @@ function rowHtml(it) {
   h += '<td class="pts">' + pts + '</td>';
   h += '<td class="att">' + (it.att ? "yes" + (it.by ? '<span class="by">' + esc(byText(it.by)) + '</span>' : "") : "-") + '</td>';
   h += '<td class="bk" title="' + esc(it.srcFull.join(", ")) + '">' + esc(it.src.join(", ")) + '</td>';
-  h += '<td class="tags">' + esc(it.tags) + '</td>';
-  h += '<td class="morecell"><button type="button" class="more" aria-expanded="' + isOpen + '" aria-label="Details for ' + esc(it.name) + '">' + (isOpen ? "−" : "+") + '</button></td></tr>';
+  h += '<td class="tags">' + tagsOf(it).map(function(t){ return '<button type="button" class="tag' + (f.tags.indexOf(t) >= 0 ? " on" : "") + '" data-tag="' + esc(t) + '">' + esc(t) + '</button>' }).join(", ") + '</td>';
+  h += '<td class="morecell"><button type="button" class="star' + (favs[it.slug] ? " on" : "") + '" data-act="fav" aria-pressed="' + !!favs[it.slug] + '" aria-label="Favorite ' + esc(it.name) + '">' + (favs[it.slug] ? "★" : "☆") + '</button><button type="button" class="more" aria-expanded="' + isOpen + '" aria-label="Details for ' + esc(it.name) + '">' + (isOpen ? "−" : "+") + '</button></td></tr>';
   return h;
 }
 
 function draw() {
-  var list = ITEMS.filter(keep);
-  list.sort(function(a, b){
+  var base = ITEMS.filter(keep), hiddenByMe = 0;
+  if (me.on && !meOff) {
+    var n = base.length;
+    base = base.filter(canUse);
+    hiddenByMe = n - base.length;
+  }
+  function order(a, b) {
     if (f.sort == "rarity") {
       var d = ORDER.indexOf(a.rarity) - ORDER.indexOf(b.rarity);
       if (d) return d;
     }
     return a.name.localeCompare(b.name);
-  });
+  }
+
+  // a search shows the item you probably meant, then matches, then items that only mention it
+  var list = base, close = null, texts = [], note = "", words = flat(f.q).split(" ").filter(Boolean);
+  if (words.length) {
+    list = base.filter(function(it){ return inHay(it, words) });
+    var also = base.filter(function(it){ return inText(it, words) });
+    if (!also.length) {
+      var fixed = words.map(fixWord);
+      if (fixed.join() != words.join()) {
+        list = base.filter(function(it){ return inHay(it, fixed) });
+        also = base.filter(function(it){ return inText(it, fixed) });
+        if (also.length) note = 'Nothing for "' + f.q + '", showing "' + fixed.join(" ") + '" instead.';
+        words = fixed;
+      }
+    }
+    if (words.length > 1) close = findItem(note ? words.join(" ") : f.q);
+    var typed = findItem(words.join(" "));
+    if (typed && typed.banned && !f.showbanned && flat(typed.name) == words.join(" ")) note = typed.name + ' is banned. Tick "show banned items" to see it.';
+    if (close && base.indexOf(close) < 0) close = null;
+    if (close && list.indexOf(close) >= 0) {
+      // already in the list, only pull it to the top if that's exactly what was typed
+      if (list.length > 1 && typed == close && flat(close.name) == words.join(" ")) list.splice(list.indexOf(close), 1);
+      else close = null;
+    }
+    texts = also.filter(function(it){ return list.indexOf(it) < 0 && it != close });
+  }
+  list.sort(order);
+  // the exact phrase first, so "bag of holding" isn't buried under things you're holding
+  var phrase = " " + words.join(" ");
+  texts.sort(function(a, b){ return (textOf(b).indexOf(phrase) >= 0) - (textOf(a).indexOf(phrase) >= 0) || order(a, b) });
 
   var out = "", last = null, letters = {};
+  function add(it) { out += rowHtml(it); if (opened[it.slug]) out += detailRow(it) }
+  function part(t) { out += '<tr class="part"><td colspan="7">' + t + '</td></tr>' }
+  if (close) { part("Closest match"); add(close) }
   list.forEach(function(it){
     if (f.sort == "name") {
       var L = it.name.trim().charAt(0).toUpperCase();
@@ -416,14 +753,20 @@ function draw() {
         last = L; letters[L] = 1;
       }
     }
-    out += rowHtml(it);
-    if (opened[it.slug]) out += detailRow(it);
+    add(it);
   });
+  if (texts.length) { part("Mentioned in the item text"); texts.forEach(add) }
+  var count = list.length + texts.length + (close ? 1 : 0);
   $("rows").innerHTML = out;
-  $("shown").textContent = list.length.toLocaleString();
+  $("shown").textContent = count.toLocaleString();
   $("total").textContent = ITEMS.filter(function(i){ return f.showbanned || !i.banned }).length.toLocaleString();
-  $("empty").hidden = list.length > 0;
+  $("empty").hidden = count > 0;
   $("jump").hidden = f.sort != "name";
+  $("searchnote").textContent = note;
+  $("searchnote").hidden = !note;
+  $("mehid").textContent = me.on && !meOff ? (me.cls || me.lvl ? hiddenByMe.toLocaleString() + " hidden" : "pick a class or level first") : "";
+  $("chips").innerHTML = f.tags.map(function(t){ return '<button type="button" data-tag="' + esc(t) + '" aria-label="Remove tag ' + esc(t) + '">' + esc(t) + ' ×</button>' }).join("");
+  $("chipline").hidden = !f.tags.length;
   var btns = document.querySelectorAll("#jump button");
   for (var i = 0; i < btns.length; i++) btns[i].disabled = !letters[btns[i].getAttribute("data-l")];
 }
@@ -466,8 +809,8 @@ $("q").addEventListener("input", function(){ f.q = this.value.trim().toLowerCase
 ["book","legal","att","who","cat","sort"].forEach(function(id){
   $(id).addEventListener("change", function(){ f[id] = this.value; draw() });
 });
-["rank1","freeonly","showbanned"].forEach(function(id){
-  $(id).addEventListener("change", function(){ f[id] = this.checked; draw() });
+["rank1","freeonly","showbanned","favonly"].forEach(function(id){
+  $(id).addEventListener("change", function(){ f[id] = this.checked; draw(); tray() });
 });
 $("rarities").addEventListener("change", function(e){
   var r = e.target.getAttribute("data-r");
@@ -517,6 +860,8 @@ $("minijump").addEventListener("click", function(e){
 $("rows").addEventListener("click", function(e){
   if (e.target.className == "top") return goTo(0);
   if (e.target.closest("a")) return; // the name link still goes to DDB
+  if (e.target.getAttribute("data-tag")) return clickTag(e.target.getAttribute("data-tag"));
+  if (e.target.getAttribute("data-act")) return rowAction(e.target);
   var tr = e.target.closest("tr.row");
   if (tr) toggle(tr);
 });
@@ -535,10 +880,304 @@ function toggle(tr) {
   btn.textContent = opened[slug] ? "−" : "+";
 }
 $("clearbtn").onclick = function(){
-  f = {q:"", book:"all", legal:"all", att:"any", who:"any", cat:"all", sort:"name", rar:[], rank1:false, freeonly:false, showbanned:false};
-  $("find").reset();
-  draw();
+  f = freshFilters();
+  showFilters();
+  me.on = meOff = false;
+  meChanged();
 };
+
+// filters, shared by the clear button and links to a search
+var SELECTS = ["book","legal","att","who","cat","sort"], CHECKS = ["rank1","freeonly","showbanned","favonly"];
+function showFilters() {
+  $("q").value = f.q;
+  SELECTS.forEach(function(id){ $(id).value = f[id] });
+  CHECKS.forEach(function(id){ $(id).checked = f[id] });
+  document.querySelectorAll("#rarities input").forEach(function(b){ b.checked = f.rar.indexOf(b.getAttribute("data-r")) >= 0 });
+}
+function searchLink() {
+  var p = new URLSearchParams(), d = freshFilters();
+  if (f.q) p.set("q", f.q);
+  SELECTS.forEach(function(id){ if (f[id] != d[id]) p.set(id, f[id]) });
+  if (f.rar.length) p.set("rar", f.rar.join("|"));
+  if (f.tags.length) p.set("tags", f.tags.join("|"));
+  CHECKS.forEach(function(id){ if (f[id] && id != "favonly") p.set(id, "1") });
+  return HOME + (p.toString() ? "#" + p : "");
+}
+function openSearch(hash) {
+  var p = new URLSearchParams(hash);
+  f = freshFilters();
+  f.q = (p.get("q") || "").slice(0, 100);
+  SELECTS.forEach(function(id){
+    var v = p.get(id);
+    if (v && [].some.call($(id).options, function(o){ return o.value == v })) f[id] = v;
+  });
+  f.rar = (p.get("rar") || "").split("|").filter(function(r){ return ORDER.indexOf(r) >= 0 });
+  f.tags = (p.get("tags") || "").split("|").filter(Boolean).slice(0, 10);
+  ["rank1","freeonly","showbanned"].forEach(function(id){ f[id] = p.get(id) == "1" });
+}
+
+// copying
+function copy(text, btn, done) {
+  function old() {
+    var t = document.createElement("textarea"), ok = false;
+    t.value = text; t.style.position = "fixed"; t.style.opacity = 0;
+    (btn.closest("dialog") || document.body).appendChild(t);
+    t.select();
+    try { ok = document.execCommand("copy") } catch (e) {}
+    t.remove(); btn.focus();
+    flash(btn, ok ? done || "copied" : "couldn't copy");
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function(){ flash(btn, done || "copied") }, old);
+  else old();
+}
+function flash(btn, text) {
+  if (!btn.getAttribute("data-text")) btn.setAttribute("data-text", btn.textContent);
+  btn.textContent = text;
+  clearTimeout(btn.timer);
+  btn.timer = setTimeout(function(){ btn.textContent = btn.getAttribute("data-text"); btn.removeAttribute("data-text") }, 1800);
+}
+function plainText(it) {
+  var d = document.createElement("div");
+  d.innerHTML = (SRD[it.slug] || HBT[it.slug] || esc(SUM[it.slug] || "")).replace(/<\/(p|li|tr|h\d)>/g, "\n").replace(/<\/t[dh]>/g, "  ");
+  return d.textContent.replace(/\n\s*\n+/g, "\n").trim();
+}
+function reportText(it) {
+  var t = plainText(it);
+  if (t.length > 1200) t = t.slice(0, 1200) + "..."; // has to fit in a Discord message
+  return "**Item Index: possible mistake**\n**Item:** [" + it.name + "](<" + itemLink(it) + ">)\n**What it says now:** " + (t || "no text") + "\n**What's wrong:** \n**Book and page:** ";
+}
+
+// favorites, compare and the bar at the bottom
+function toggleFav(slug) {
+  if (favs[slug]) delete favs[slug]; else favs[slug] = 1;
+  save("favs", Object.keys(favs));
+  var b = document.querySelector('tr.row[data-slug="' + slug + '"] .star');
+  if (f.favonly) draw();
+  else if (b) {
+    b.classList.toggle("on", !!favs[slug]);
+    b.textContent = favs[slug] ? "★" : "☆";
+    b.setAttribute("aria-pressed", !!favs[slug]);
+  }
+  tray();
+}
+function cmpWord(slug) { return cmp.indexOf(slug) >= 0 ? "remove from compare" : "compare" }
+function toggleCmp(slug, btn) {
+  var at = cmp.indexOf(slug);
+  if (at < 0 && cmp.length == 3) return flash(btn, "only 3 at a time");
+  if (at >= 0) cmp.splice(at, 1); else cmp.push(slug);
+  cmpButtons();
+  tray();
+}
+function cmpButtons() {
+  document.querySelectorAll('[data-act="cmp"]').forEach(function(b){ b.textContent = cmpWord(b.closest("tr").getAttribute("data-slug")) });
+}
+function tray() {
+  var n = Object.keys(favs).length, h = "", s = planSums();
+  if (plan.length) h += '<button type="button" class="btn" data-open="plan">plan: ' + s.count + (s.count == 1 ? " item, " : " items, ") + s.points + (s.maxPoints ? " of " + s.maxPoints : "") + ' points' + (s.over ? ' <span class="over">over</span>' : '') + '</button>';
+  if (cmp.length) h += '<button type="button" class="btn" data-open="cmp">compare (' + cmp.length + ')</button><button type="button" class="linkbtn" data-open="cmpclear">clear compare</button>';
+  if (n || f.favonly) h += '<button type="button" class="btn" data-open="fav">' + (f.favonly ? "show everything" : "favorites (" + n + ")") + '</button>';
+  $("tray").innerHTML = h;
+  $("tray").hidden = !h;
+  document.body.classList.toggle("traypad", !!h);
+}
+function showFavs(on) {
+  var sort = f.sort;
+  f = freshFilters();
+  f.sort = sort;
+  f.favonly = f.showbanned = meOff = on; // a favorite that got banned should still show up
+  showFilters(); showMe(); draw(); tray(); goTo(0);
+}
+function showCmp() {
+  var its = cmp.map(function(s){ return BYSLUG[s] }), h;
+  function line(label, fn) { return '<tr><th scope="row">' + label + '</th>' + its.map(function(it){ return '<td>' + fn(it) + '</td>' }).join("") + '</tr>' }
+  if (!its.length) h = '<p class="help">Open an item and click compare. You can pick up to three.</p>';
+  else h = '<table style="min-width:' + (94 + its.length * 105) + 'px"><thead><tr><th></th>' + its.map(function(it){ return '<th scope="col">' + esc(it.name) + '<br><button type="button" class="linkbtn" data-uncmp="' + esc(it.slug) + '">remove</button></th>' }).join("") + '</tr></thead><tbody>' +
+    line("Rarity", function(it){ return esc(it.rarity) + (it.banned ? ' <span class="over">banned</span>' : "") }) +
+    line("Points", function(it){ var p = (RAR[it.rarity] || RAR.Varies)[2]; return it.consumable ? "consumable slot" : p !== null ? p : it.rarity == "Varies" ? "varies" : "-" }) +
+    line("Type", function(it){ return esc(it.type) }) +
+    line("Attunement", function(it){ return esc(attText(it)) }) +
+    line("Crafting", function(it){ return esc(craftText(it) || "-") }) +
+    line("Book", function(it){ return esc(it.srcFull.join(", ")) }) +
+    line("Tags", function(it){ return esc(tagsOf(it).join(", ") || "-") }) +
+    line("Text", function(it){ return '<div class="text">' + (SRD[it.slug] || HBT[it.slug] || "<p>" + esc(SUM[it.slug] || "-") + "</p>") + '</div>' }) + '</tbody></table>';
+  $("cmpbody").innerHTML = h;
+}
+function openDlg(id) { if (!$(id).open) $(id).showModal() }
+
+// loadout planner. A plan line is {s: slug, q: how many, r: rarity, a: attuned, i: infused}
+function planPoints(p) { return BYSLUG[p.s].consumable || p.i ? 0 : (RAR[p.r] || RAR.Varies)[2] || 0 }
+function planSums() {
+  var lvl = me.prestige ? 12 : me.lvl, rank = me.rank || (me.prestige ? 3 : rankOf());
+  var s = {count:0, points:0, cons:0, att:0, rare:0, unset:0, rank:rank, maxAtt:3 + me.slots};
+  plan.forEach(function(p){
+    s.count += p.q;
+    s.points += planPoints(p) * p.q;
+    if (BYSLUG[p.s].consumable) s.cons += p.q;
+    if (p.a) s.att++;
+    if (!CRAFT[p.r]) s.unset++;
+    else if (rank && ORDER.indexOf(p.r) > topRarity(rank)) s.rare++;
+  });
+  s.maxPoints = lvl ? lvl + me.prestige + 3 : 0;
+  s.maxCons = lvl ? 2 * (2 + Math.floor((lvl - 1) / 4)) : 0;
+  s.over = s.att > s.maxAtt || s.rare > 0 || (lvl > 0 && (s.points > s.maxPoints || s.cons > s.maxCons));
+  return s;
+}
+function addPlan(it) {
+  var had = plan.filter(function(p){ return p.s == it.slug })[0];
+  if (had && CRAFT[it.rarity]) had.q = Math.min(99, had.q + 1);
+  else plan.push({s: it.slug, q: 1, r: it.rarity, a: it.att, i: false});
+  planChanged();
+}
+function planChanged() { save("plan", plan); tray(); if ($("plandlg").open) drawPlan() }
+function drawPlan() {
+  var s = planSums(), h = "";
+  function limit(name, n, max, known) {
+    var over = known && n > max;
+    return '<tr><th scope="row">' + name + '</th><td>' + n + '</td><td>' + (known ? max : "-") + '</td><td' + (over ? ' class="over">over' : '>' + (known ? "ok" : "pick a level")) + '</td></tr>';
+  }
+  if (!plan.length) h = '<p class="help">Nothing here yet. Add items with the box above, or open an item in the index and click "add to plan".</p>';
+  else {
+    h = '<table id="limits"><thead><tr><th>Check</th><th>Bringing</th><th>Limit</th><th>Status</th></tr></thead><tbody>' +
+      limit("Item points", s.points, s.maxPoints, s.maxPoints > 0) + limit("Consumables", s.cons, s.maxCons, s.maxCons > 0) +
+      limit("Attuned items", s.att, s.maxAtt, true) + limit("Above rank rarity", s.rare, 0, s.rank > 0) + '</tbody></table>';
+    if (s.unset) h += '<p class="over">Pick a rarity where it says "pick one". Those count as 0 points until you do.</p>';
+    h += '<div class="planscroll"><table id="planrows"><thead><tr><th>Item</th><th>Rarity</th><th>Points</th><th>Attuned</th><th>Infused</th><th>Qty</th><th></th></tr></thead><tbody>';
+    plan.forEach(function(p, i){
+      var it = BYSLUG[p.s], n = esc(it.name);
+      h += '<tr data-i="' + i + '"><td><a href="#' + parseInt(it.slug, 10) + '">' + n + '</a>' + (it.banned ? ' <span class="over">banned</span>' : "") + (it.consumable ? '<span class="kind">consumable</span>' : "") + '</td><td>';
+      if (!CRAFT[it.rarity]) h += '<select data-p="r" aria-label="Rarity of ' + n + '"><option value="Varies">pick one</option>' + Object.keys(CRAFT).map(function(r){ return '<option' + (r == p.r ? " selected" : "") + '>' + r + '</option>' }).join("") + '</select>';
+      else h += esc(it.rarity);
+      h += '</td><td data-l="points">' + planPoints(p) * p.q + '</td><td' + (it.att ? ' data-l="attuned"' : ' class="none"') + '>' + (it.att ? '<input type="checkbox" data-p="a" aria-label="Attuned to ' + n + '"' + (p.a ? " checked" : "") + '>' : "-") + '</td>' +
+        '<td' + (it.consumable ? ' class="none"' : ' data-l="infused"') + '>' + (it.consumable ? "-" : '<input type="checkbox" data-p="i" aria-label="' + n + ' is an infusion"' + (p.i ? " checked" : "") + '>') + '</td>' +
+        '<td data-l="qty"><input type="number" data-p="q" min="1" max="99" value="' + p.q + '" aria-label="How many ' + n + '"></td>' +
+        '<td><button type="button" class="linkbtn" data-p="x" aria-label="Remove ' + n + '">remove</button></td></tr>';
+    });
+    h += '</tbody></table></div><div class="acts"><button type="button" class="btn" data-copy="items">copy items</button><button type="button" class="btn" data-copy="loadout">copy loadout</button><button type="button" class="btn" data-copy="chat">copy for Discord</button><button type="button" class="linkbtn" data-copy="clear">clear the plan</button></div>' +
+      '<p class="help"><b>Into the Player Log (v4.5), on the Loadout tab:</b> "copy items" goes in the first empty Item cell (column A), for items that aren\'t on your list yet. "copy loadout" goes in the first empty Loadout A cell (column M). The links fill in on their own.</p>';
+  }
+  $("planbody").innerHTML = h;
+}
+function planCopy(kind) {
+  if (kind == "items") return plan.map(function(p){
+    var it = BYSLUG[p.s];
+    return [it.name, CRAFT[p.r] ? p.r : "", p.a ? "TRUE" : "FALSE", it.consumable ? "TRUE" : "FALSE", p.i ? "TRUE" : "FALSE", p.q].join("\t");
+  }).join("\n");
+  if (kind == "loadout") return plan.map(function(p){ return BYSLUG[p.s].name + "\t" + p.q }).join("\n");
+  var s = planSums();
+  function text(links) {
+    return "**Loadout plan** (" + s.points + (s.maxPoints ? " of " + s.maxPoints : "") + " points)\n" + plan.map(function(p){
+      var it = BYSLUG[p.s];
+      return "- " + (links ? "[" + it.name + "](<" + itemLink(it) + ">)" : it.name) + (p.q > 1 ? " " + p.q + "x" : "") + (p.a ? " **A**" : "") + (p.i ? " (infused)" : "");
+    }).join("\n");
+  }
+  var t = text(true);
+  return t.length > 2000 ? text(false) : t; // Discord's limit
+}
+
+// my character
+function showMe() {
+  $("mecls").value = me.cls; $("mecls2").value = me.cls2; $("melvl").value = me.lvl || "";
+  $("mecasts").checked = me.casts; $("meon").checked = me.on && !meOff;
+  $("plvl").value = me.lvl || ""; $("pprest").value = me.prestige; $("prank").value = me.rank; $("pslots").value = me.slots;
+}
+var CASTERS = ["artificer","bard","cleric","druid","paladin","ranger","sorcerer","warlock","wizard"];
+function between(n, lo, hi) { return Math.min(hi, Math.max(lo, Math.floor(+n) || lo)) }
+(function(){
+  var o = CLASSES.slice(1).map(function(c){ return '<option value="' + c + '">' + c + '</option>' }).join(""), l = "", p = "", i;
+  for (i = 1; i <= 12; i++) l += '<option>' + i + '</option>';
+  for (i = 0; i <= 8; i++) p += '<option value="' + i + '">' + (i || "none") + '</option>';
+  $("mecls").insertAdjacentHTML("beforeend", o); $("mecls2").insertAdjacentHTML("beforeend", o);
+  $("melvl").insertAdjacentHTML("beforeend", l); $("plvl").insertAdjacentHTML("beforeend", l); $("pprest").innerHTML = p;
+
+  // saved stuff could be old or broken, so tidy it first
+  if (CLASSES.indexOf(me.cls) < 1) me.cls = "";
+  if (CLASSES.indexOf(me.cls2) < 1) me.cls2 = "";
+  me.lvl = between(me.lvl, 0, 12); me.prestige = between(me.prestige, 0, 8); me.rank = between(me.rank, 0, 3); me.slots = between(me.slots, 0, 5);
+  plan.forEach(function(x){
+    var it = BYSLUG[x.s];
+    x.q = between(x.q, 1, 99); x.a = !!x.a && it.att; x.i = !!x.i;
+    if (CRAFT[it.rarity] || !CRAFT[x.r]) x.r = it.rarity;
+  });
+
+  $("itemnames").innerHTML = ITEMS.filter(function(it){ return !it.banned }).map(function(it){ return '<option value="' + esc(it.name) + '">' }).join("");
+  $("news").innerHTML = "<h2>What's new</h2>" + NEWS.map(function(n){ return "<h3>" + n[0] + "</h3><ul>" + n[1].map(function(x){ return "<li>" + esc(x) + "</li>" }).join("") + "</ul>" }).join("");
+  showMe(); tray();
+})();
+function meChanged() { save("me", me); showMe(); draw(); tray(); if ($("plandlg").open) drawPlan() }
+["mecls","mecls2"].forEach(function(id){
+  $(id).addEventListener("change", function(){
+    me[id == "mecls" ? "cls" : "cls2"] = this.value;
+    me.casts = CASTERS.indexOf(me.cls) >= 0 || CASTERS.indexOf(me.cls2) >= 0;
+    meChanged();
+  });
+});
+["melvl","plvl"].forEach(function(id){
+  $(id).addEventListener("change", function(){ me.lvl = +this.value; if (me.lvl < 12) me.prestige = 0; meChanged() });
+});
+$("pprest").addEventListener("change", function(){ me.prestige = +this.value; if (me.prestige) me.lvl = 12; meChanged() });
+$("prank").addEventListener("change", function(){ me.rank = +this.value; meChanged() });
+$("pslots").addEventListener("change", function(){ me.slots = between(this.value, 0, 5); meChanged() });
+$("mecasts").addEventListener("change", function(){ me.casts = this.checked; meChanged() });
+$("meon").addEventListener("change", function(){ me.on = this.checked; meOff = false; meChanged() });
+
+// buttons
+$("planopen").onclick = function(){ drawPlan(); openDlg("plandlg") };
+$("favopen").onclick = function(){ showFavs(true) };
+$("newsopen").onclick = function(){ $("news").hidden = !$("news").hidden; this.setAttribute("aria-expanded", !$("news").hidden) };
+$("sharebtn").onclick = function(){ copy(searchLink(), this) };
+$("tray").addEventListener("click", function(e){
+  var b = e.target.closest("[data-open]"), k = b && b.getAttribute("data-open");
+  if (k == "plan") { drawPlan(); openDlg("plandlg") }
+  if (k == "cmp") { showCmp(); openDlg("cmpdlg") }
+  if (k == "cmpclear") { cmp = []; cmpButtons(); tray() }
+  if (k == "fav") showFavs(!f.favonly);
+});
+document.querySelectorAll("dialog").forEach(function(d){
+  d.addEventListener("click", function(e){ if (e.target == d || e.target.getAttribute("data-close")) d.close() });
+});
+$("cmpbody").addEventListener("click", function(e){
+  var s = e.target.getAttribute("data-uncmp");
+  if (s) { cmp.splice(cmp.indexOf(s), 1); showCmp(); cmpButtons(); tray() }
+});
+$("padd").onsubmit = function(e){
+  e.preventDefault();
+  var t = $("paddname").value.trim(), it = t && findItem(t);
+  $("paddnote").textContent = !t ? "" : it ? "added " + it.name : "no item like that, check the name";
+  if (it) { addPlan(it); $("paddname").value = "" }
+};
+$("planbody").addEventListener("change", function(e){
+  var k = e.target.getAttribute("data-p"), tr = e.target.closest("tr[data-i]");
+  if (!k || !tr) return;
+  var i = +tr.getAttribute("data-i"), p = plan[i];
+  if (k == "q") p.q = between(e.target.value, 1, 99);
+  if (k == "r") p.r = e.target.value;
+  if (k == "a" || k == "i") p[k] = e.target.checked;
+  planChanged();
+  var again = $("planbody").querySelector('tr[data-i="' + i + '"] [data-p="' + k + '"]');
+  if (again) again.focus();
+});
+$("planbody").addEventListener("click", function(e){
+  var c = e.target.getAttribute("data-copy");
+  if (e.target.getAttribute("data-p") == "x") { plan.splice(+e.target.closest("tr").getAttribute("data-i"), 1); planChanged() }
+  else if (c == "clear") { if (confirm("Clear the whole plan?")) { plan = []; planChanged() } }
+  else if (c) copy(planCopy(c), e.target);
+  else if (e.target.closest("a")) $("plandlg").close();
+});
+function clickTag(t) {
+  var at = f.tags.indexOf(t);
+  if (at < 0) f.tags.push(t); else f.tags.splice(at, 1);
+  draw();
+  goTo($("find").getBoundingClientRect().top + window.pageYOffset - 4);
+}
+$("chips").addEventListener("click", function(e){ var t = e.target.getAttribute("data-tag"); if (t) clickTag(t) });
+function rowAction(b) {
+  var slug = b.closest("tr").getAttribute("data-slug"), it = BYSLUG[slug], a = b.getAttribute("data-act");
+  if (a == "fav") toggleFav(slug);
+  if (a == "plan") { addPlan(it); flash(b, "added") }
+  if (a == "cmp") toggleCmp(slug, b);
+  if (a == "link") copy(itemLink(it), b);
+  if (a == "report") copy(reportText(it), b, "copied, paste it in Discord");
+}
 
 // dark/light switch, remembered on this device
 function theme() {
@@ -564,11 +1203,20 @@ function showHit() {
   window.scrollTo(0, Math.max(0, row.getBoundingClientRect().top + window.pageYOffset - cover - 4));
 }
 function fromLink() {
-  var id = parseInt(location.hash.slice(1), 10);
+  var hash = location.hash.slice(1);
+  if (hash.indexOf("=") > 0) { // a link to a search, like #cat=ring&rar=Rare
+    openSearch(hash);
+    meOff = true;
+    showFilters(); showMe(); draw(); tray();
+    return;
+  }
+  var id = parseInt(hash, 10);
   var it = id && ITEMS.filter(function(i){ return parseInt(i.slug, 10) == id })[0];
   if (!it) return;
-  $("clearbtn").click(); // a filter could be hiding it
-  if (it.banned) { f.showbanned = true; $("showbanned").checked = true }
+  f = freshFilters(); // a filter could be hiding it
+  meOff = true;
+  f.showbanned = it.banned;
+  showFilters(); showMe(); tray();
   opened[it.slug] = 1;
   hit = it.slug;
   draw();
