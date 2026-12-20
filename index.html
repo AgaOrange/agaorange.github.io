@@ -275,7 +275,7 @@ tr.part td{padding:22px 6px 4px;border-bottom:2px solid var(--gold);color:var(--
 #sharelist > li{padding:7px 0;border-bottom:1px solid var(--rule)}
 .reading{margin:8px 0 4px;padding:10px 12px;border:1px solid var(--rule2);background:var(--tint)}
 .reading .text th,.reading .text td{padding:4px 12px 4px 0;white-space:normal;border-bottom:1px solid var(--rule)}
-.acts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 0}
 .btn{font:inherit;font-size:14px;color:var(--head);background:var(--field);border:1px solid var(--fieldline);border-radius:4px;padding:3px 10px;cursor:pointer}
 .btn:hover{border-color:var(--link)}
 button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--link);outline-offset:2px}
@@ -458,6 +458,11 @@ tr.cur td:last-child{box-shadow:inset -2px 2px 0 var(--link),inset 0 -2px 0 var(
     <li><kbd>j</kbd> and <kbd>k</kbd> next and previous item, <kbd>Enter</kbd> open it</li>
     <li><kbd>f</kbd> favorite, <kbd>b</kbd> loadout, <kbd>c</kbd> compare</li>
     <li><label><input type="checkbox" id="keysoff">turn these keys off</label></li>
+  </ul>
+  <h3 class="mouse">Links</h3>
+  <ul class="mouse">
+    <li>The Player Log and Discord open every link in a new tab. A tab that a link opened closes itself when you open the next link, unless you clicked or typed something in it or it's still showing in another window.</li>
+    <li><label><input type="checkbox" id="tabsoff">leave those tabs open</label></li>
   </ul>
   <h3>Your saved stuff</h3>
   <ul>
@@ -664,6 +669,12 @@ var CLASSES = ["spellcaster","artificer","barbarian","blood hunter","bard","cler
 
 // newest first, shown under "what's new"
 var NEWS = [
+  ["December 19, 2026", [
+    "A tab that a link opened closes itself when you open the next link, unless you clicked or typed something in it. Help has the switch if you'd rather keep them",
+    "A loadout link from the Player Log can update the loadout you saved before, so the copies stop piling up",
+    "\"read all\" in a shared loadout opens every item's text at once",
+    "Loadout links from the Player Log can carry what the log counted, and the box says when that doesn't match the index"
+  ]],
   ["December 18, 2026", [
     "The back button works now, and a refresh keeps your place",
     "Search puts the best match first. You can type things like rare ring, \"bonus action\" or sword -cursed, the help button has the list",
@@ -2044,6 +2055,8 @@ var undo = null; // what was just taken out of a loadout, for a few seconds
 function plural(n, word, max) { return n + (max ? " of " + max : "") + " " + word + (n == 1 && !max ? "" : "s") }
 function tray() {
   var n = Object.keys(favs).length, h = "", s = planSums();
+  if (tabsKept) h += '<span class="status" role="status">ok, link tabs stay open now. help has the switch</span>';
+  else if (tabsGone) h += '<span class="status" role="status">closed ' + plural(tabsGone, "older tab") + ' that a link opened <button type="button" class="linkbtn" data-open="tabs">stop closing them</button></span>';
   if (undo) h += '<span class="status" role="status">removed ' + esc(undo.name) + ' <button type="button" class="linkbtn" data-open="undo">undo</button></span>';
   if (plan.length || plans.length > 1) h += '<button type="button" class="btn" data-open="plan">' + esc(plans[planAt].name) + ': ' + plural(s.count, "item") + ", " + plural(s.points, "point", s.maxPoints) + (s.over ? ' <span class="over">over</span>' : '') + '</button>';
   if (plan.length) h += '<button type="button" class="linkbtn" data-open="read">read it</button>';
@@ -2302,6 +2315,7 @@ function drawPlan() {
   var gone = undo ? '<span id="undoline" class="status" role="status">removed ' + esc(undo.name) + ' <button type="button" class="linkbtn" data-copy="undo">undo</button></span>' : "";
   var here = undo && plan.length && undo.list == plans[planAt] && undo.gone.length == 1 ? Math.min(undo.gone[0][0], plan.length) : -1;
   if (undo && here < 0) h = '<p class="undo">' + gone + '</p>';
+  if (swapped && swapped.list == plans[planAt]) h = '<p class="undo"><span class="status" role="status">updated from the link <button type="button" class="linkbtn" data-copy="unswap">undo</button></span></p>' + h;
   if (!plan.length) h += '<p class="help">Nothing here yet. Search for items above, or close this and use the bag button next to the star in the index.</p>';
   else {
     h += limitsHtml(s);
@@ -2322,7 +2336,7 @@ function drawPlan() {
     });
     if (here == plan.length) h += '<tr><td colspan="7">' + gone + '</td></tr>';
     h += '</tbody></table></div><div class="acts"><button type="button" class="btn" data-copy="read">read this loadout</button><button type="button" class="btn" data-copy="items">copy items</button><button type="button" class="btn" data-copy="loadout">copy loadout</button><button type="button" class="btn" data-copy="chat">copy for Discord</button><button type="button" class="btn" data-copy="link">copy link to this loadout</button><button type="button" class="linkbtn" data-copy="clear">clear this loadout</button></div>' +
-      '<p class="help"><b>Into the Player Log (v4.5), on the Loadout tab:</b> "copy items" goes in the first empty Item cell (column A), for items that aren\'t on your list yet. "copy loadout" goes in the first empty cell under Loadout A, B or C (columns M, O and Q). The links fill in on their own.</p>' +
+      '<p class="help"><b>Into the Player Log (v4.5 or newer), on the Loadout tab:</b> "copy items" goes in the first empty Item cell (column A), for items that aren\'t on your list yet. "copy loadout" goes in the first empty cell under Loadout A, B or C (columns M, O and Q). The links fill in on their own.</p>' +
       '<p class="help">Level, prestige, rank and attunement slots are the same for all your loadouts.</p>';
   }
   $("planbody").innerHTML = h;
@@ -2354,12 +2368,20 @@ function planLink() {
   ["prestige","rank","slots"].forEach(function(k){ if (me[k]) p.set(k, me[k]) });
   return HOME + "#" + p;
 }
-var shared = null;
+var shared = null, sharedWas = "";
 function openShared(hash) {
   var p = new URLSearchParams(hash), lost = {n: 0};
+  function count(k) { return /^\d{1,4}$/.test(p.get(k) || "") ? +p.get(k) : null }
   shared = {name: (p.get("loadout") || "").trim().slice(0, 30) || "Loadout", items: unpackItems(p.get("items"), lost),
     who: {lvl: between(p.get("level"), 0, 12), prestige: between(p.get("prestige"), 0, 8), rank: between(p.get("rank"), 0, 3), slots: between(p.get("slots"), 0, 5)}};
   shared.lost = lost.n;
+  // the Player Log adds what it counted itself (pts, cons, att) and how many of its items have no index link (more)
+  shared.log = {pts: count("pts"), cons: count("cons"), att: count("att")};
+  if (shared.log.pts === null && shared.log.cons === null && shared.log.att === null) shared.log = null;
+  shared.more = count("more") || 0;
+  // another loadout than last time, so the texts start closed
+  if (hash != sharedWas) Object.keys(reading).forEach(function(k){ if (k.indexOf("share ") == 0) delete reading[k] });
+  sharedWas = hash;
   moving = null;
   [].forEach.call(document.querySelectorAll("dialog[open]"), function(d){ if (d.id != "sharedlg") shut(d) });
   dlgHash = hash;
@@ -2473,12 +2495,73 @@ function wakeOn(on) {
   if (wake) { try { wake.release() } catch (e) {} wake = null }
   if (on && navigator.wakeLock) navigator.wakeLock.request("screen").then(function(w){ wake = w }, function(){ $("readwake").checked = false });
 }
+// the saved loadout a shared one would go into. twin has these items already, old has the same name
+function samePack(a, b) {
+  function parts(x) { return packItems(x).split("-").sort().join("-") }
+  return a.length == b.length && parts(a) == parts(b);
+}
+function sharedHome() {
+  var want = shared.name.toLowerCase(), home = {twin: null, old: null, close: false}, top = -1;
+  plans.forEach(function(p){
+    var both;
+    if (!home.twin && samePack(p.items, shared.items)) home.twin = p;
+    if (p.name.toLowerCase() != want) return;
+    both = shared.items.filter(function(x){ return p.items.some(function(y){ return y.s == x.s }) }).length;
+    // close means it's most likely an older copy of this one. every log calls its loadouts A, B and C,
+    // so the name alone could just as well be somebody else's
+    if (both > top) { top = both; home.old = p; home.close = !p.items.length || both * 2 >= Math.max(p.items.length, shared.items.length) }
+  });
+  return home;
+}
+// a link's items go into a saved loadout. what was in it can come back for as long as the planner stays open
+var swapped = null;
+function swapIn(list) {
+  if (undo) { clearTimeout(undo.t); undo = null }
+  swapped = {list: list, items: list.items};
+  list.items = JSON.parse(JSON.stringify(shared.items));
+}
+// the link knows the character's level. with none picked here yet, saving its loadout takes that along
+// (not the rank, that goes with the quest)
+function takeLevel() {
+  var w = shared.who;
+  if (me.lvl || !w.lvl) return;
+  me.lvl = w.lvl; me.prestige = w.prestige; me.slots = w.slots;
+  meChanged();
+}
+function swapBack() {
+  var list = swapped && swapped.list, at = list ? plans.indexOf(list) : -1;
+  if (undo) { clearTimeout(undo.t); undo = null } // it was about the items that are going away again
+  if (at >= 0) list.items = swapped.items;
+  swapped = null;
+  if (at >= 0) openPlan(at); else planChanged();
+}
+// what the log counted next to what the index counts, so a wrong rarity or tick in the log shows up
+function logLines(s) {
+  var g = shared.log, a = [], b = [], same = [], h = "", one = shared.more == 1;
+  function listed(x) { return x.length > 1 ? x.slice(0, -1).join(", ") + " and " + x[x.length - 1] : x[0] }
+  // with an item the link lost, the two counts can't match anyway
+  if (g && !shared.lost) {
+    [["pts", s.points, "point"], ["cons", s.cons, "consumable"], ["att", s.att, "attuned item"]].forEach(function(x){
+      if (g[x[0]] === null) return;
+      if (g[x[0]] == x[1]) return same.push(x[2] + "s");
+      a.push(plural(g[x[0]], x[2])); b.push(x[1]);
+    });
+    h = a.length ? '<p class="over">The log counts ' + listed(a) + ', the index counts ' + listed(b) + '. A rarity or a tick in the log isn\'t what the index has.</p>' :
+      '<p class="help">The log counts the same ' + listed(same) + '.</p>';
+  }
+  if (shared.more) h += '<p class="help">' + plural(shared.more, "more item") + ' in this loadout ' + (one ? "isn't" : "aren't") + ' in the index, so ' + (one ? "it isn't" : "they aren't") + ' counted here.</p>';
+  return h;
+}
 function drawShared() {
-  var s = planSums(shared.items, shared.who), w = shared.who, h;
+  var s = planSums(shared.items, shared.who), w = shared.who, home, all, h;
   $("shareh").textContent = shared.name;
   if (!shared.items.length) h = '<p class="help">There are no items in this link. It may have been cut off, so ask for it again.</p>';
   else {
-    h = '<p class="help">Someone shared this loadout with you. ' + (w.prestige ? "It was made for level 12, prestige " + w.prestige + "." : w.lvl ? "It was made for level " + w.lvl + "." : "They didn't pick a level, so some limits can't be checked.") + '</p>' + limitsHtml(s) + '<ul id="sharelist">';
+    home = sharedHome();
+    all = shared.items.every(function(p){ return reading["share " + p.s] });
+    h = '<p class="help">' + (shared.log ? "This loadout comes from a Player Log. " : "Someone shared this loadout with you. ") +
+      (w.prestige ? "It was made for level 12, prestige " + w.prestige + "." : w.lvl ? "It was made for level " + w.lvl + "." : "They didn't pick a level, so some limits can't be checked.") + '</p>' + limitsHtml(s) + logLines(s) +
+      '<p class="help"><button type="button" class="linkbtn" id="shareread" aria-expanded="' + all + '">' + (all ? "close all" : "read all") + '</button></p><ul id="sharelist">';
     shared.items.forEach(function(p){
       var it = BYSLUG[p.s], a = [CRAFT[p.r] ? p.r : "rarity not picked"];
       if (it.consumable) a.push("consumable");
@@ -2489,7 +2572,11 @@ function drawShared() {
     });
     h += '</ul>';
     if (shared.lost) h += '<p class="over">' + shared.lost + (shared.lost == 1 ? " item" : " items") + ' in this link couldn\'t be found.</p>';
-    h += '<div class="acts"><button type="button" class="btn" id="sharesave">save to my loadouts</button> <span id="sharenote" class="status" role="status"></span></div>';
+    h += '<div class="acts">';
+    if (home.twin) h += '<span class="status">You already have this saved as <b>' + esc(home.twin.name) + '</b>.</span><button type="button" class="btn" id="shareopen">open it</button>';
+    else if (home.old && home.close) h += '<button type="button" class="btn" id="shareupd">update ' + esc(home.old.name) + '</button><button type="button" class="linkbtn" id="sharesave">save as a new one</button>';
+    else h += '<button type="button" class="btn" id="sharesave">save to my loadouts</button>' + (home.old ? '<button type="button" class="linkbtn" id="shareupd">replace ' + esc(home.old.name) + '</button>' : "");
+    h += ' <span id="sharenote" class="status" role="status"></span></div>';
   }
   $("sharebody").innerHTML = h;
 }
@@ -2623,6 +2710,7 @@ function between(n, lo, hi) { return Math.min(hi, Math.max(lo, Math.floor(+n) ||
   if (at < 0 && !n) save("ix-news", NEWS[0][0]); // first time here, so nothing is news
   if (n) $("newsopen").textContent = "what's new (" + n + ")";
   $("keysoff").checked = load("ix-keys", "") == "off";
+  $("tabsoff").checked = load("ix-tabs", 0) === "off";
   $("wakelbl").hidden = !navigator.wakeLock;
   showMe(); tray();
 })();
@@ -2671,6 +2759,7 @@ $("help").addEventListener("click", function(e){
   goTo(window.pageYOffset + $("find").getBoundingClientRect().top - 4);
 });
 $("keysoff").addEventListener("change", function(){ save("ix-keys", this.checked ? "off" : "") });
+$("tabsoff").addEventListener("change", function(){ save("ix-tabs", this.checked ? "off" : 0) });
 [].forEach.call(document.querySelectorAll(".movelink"), function(b){ b.onclick = showMove });
 $("sharebtn").onclick = function(){ copy(searchLink(), this) };
 $("tray").addEventListener("click", function(e){
@@ -2678,6 +2767,7 @@ $("tray").addEventListener("click", function(e){
   if (k == "plan") showPlan();
   if (k == "read") showRead();
   if (k == "undo") undoPlan();
+  if (k == "tabs") { save("ix-tabs", "off"); $("tabsoff").checked = true; goneNote(0, true); say("link tabs stay open now") }
   if (k == "cmp") { showCmp(); openDlg("cmpdlg") }
   if (k == "cmpclear") { cmp = []; cmpChanged() }
   if (k == "fav") showOnly("fav", !f.favonly);
@@ -2736,20 +2826,34 @@ $("movelinks").addEventListener("click", function(e){
   if (links[n]) copy(links[n], e.target); else drawMoveBox();
 });
 $("sharebody").addEventListener("click", function(e){
-  var read = e.target.closest("[data-read]"), k;
+  var read = e.target.closest("[data-read]"), id = e.target.id, k, home, list;
   if (read) {
     k = read.getAttribute("data-read");
     reading[k] = !reading[k];
     drawShared();
     refocus("sharebody", '[data-read="' + k + '"]');
-  } else if (e.target.id == "sharesave") {
+  } else if (id == "shareread") {
+    k = shared.items.every(function(p){ return reading["share " + p.s] });
+    shared.items.forEach(function(p){ reading["share " + p.s] = !k });
+    drawShared();
+    refocus("sharebody", "#shareread");
+  } else if (id == "sharesave") {
     if (plans.length >= 10) return $("sharenote").textContent = "you already have 10 loadouts, delete one first";
     if (plans.length == 1 && !plan.length) plans.pop();
-    newPlan(freeName(shared.name), shared.items);
+    newPlan(freeName(shared.name), JSON.parse(JSON.stringify(shared.items)));
+    takeLevel();
     dlgHash = "";
     showPlan();
-  } else if (e.target.id == "moveadd") moveIn(false);
-  else if (e.target.id == "moveswap" && confirm("Replace the favorites, loadouts and character saved on this device?")) moveIn(true);
+  } else if (id == "shareupd" || id == "shareopen") {
+    home = sharedHome(); list = id == "shareopen" ? home.twin : home.old;
+    if (!list) return drawShared(); // another tab took it away in the meantime
+    if (id == "shareupd") { swapIn(list); takeLevel() }
+    dlgHash = "";
+    openPlan(plans.indexOf(list));
+    showPlan();
+    if (id == "shareupd") say(list.name + " updated from the link");
+  } else if (id == "moveadd") moveIn(false);
+  else if (id == "moveswap" && confirm("Replace the favorites, loadouts and character saved on this device?")) moveIn(true);
 });
 // takes the link out of the address, so a refresh doesn't open it again
 $("sharedlg").addEventListener("close", function(){
@@ -2820,6 +2924,7 @@ $("planbody").addEventListener("click", function(e){
     undoPlan();
     refocus("planbody", 'tr[data-i="' + Math.min(i, plan.length - 1) + '"] [data-p="x"]');
   }
+  else if (c == "unswap") { swapBack(); refocus("plantabs", ".on") }
   else if (c == "read") showRead();
   else if (c == "clear") { if (confirm("Take everything out of " + plans[planAt].name + "?")) { takeOut(function(){ return true }); refocus("planbody", '[data-copy="undo"]') } }
   else if (c) copy(planCopy(c), e.target);
@@ -2830,6 +2935,7 @@ $("readbody").addEventListener("click", function(e){
 });
 $("readwake").addEventListener("change", function(){ wakeOn(this.checked) });
 $("readdlg").addEventListener("close", function(){ $("readwake").checked = false; wakeOn(false) });
+$("plandlg").addEventListener("close", function(){ swapped = null });
 
 // a tag clicked in a row is its own step, taking one off isn't
 function clickTag(t, inRow) {
@@ -2906,7 +3012,8 @@ themeLabel();
 // another tab changed something that's saved, so read it again.
 // nothing gets saved from here, or two tabs would go back and forth
 function resync() {
-  var same = ["favs", "plans", "me", "theme", "ix-seen", "ix-past"].every(function(k){
+  $("tabsoff").checked = load("ix-tabs", 0) === "off"; // the switch in help, another tab may have flipped it
+  var had = RAW.plans, same = ["favs", "plans", "me", "theme", "ix-seen", "ix-past"].every(function(k){
     var raw;
     try { raw = localStorage.getItem(k) } catch (e) { return true } // can't read it, so keep what's here
     return raw === RAW[k];
@@ -2914,12 +3021,14 @@ function resync() {
   if (same) return;
   var was = JSON.stringify(me);
   if (undo) { clearTimeout(undo.t); undo = null }
+  swapped = null;
   readSaved();
   if (RAW.theme) document.documentElement.setAttribute("data-theme", RAW.theme); else document.documentElement.removeAttribute("data-theme");
   themeLabel(); showMe(); tray();
   if (was != JSON.stringify(me) || f.favonly || f.seenonly || f.fits) draw(); else { bagButtons(); starButtons() }
   if ($("plandlg").open) { drawPlan(); drawFound() }
   if ($("readdlg").open) drawRead();
+  if (RAW.plans !== had && $("sharedlg").open && shared && !moving) drawShared(); // its buttons go by what's saved
 }
 window.addEventListener("storage", resync);
 window.addEventListener("pageshow", function(e){ if (e.persisted) resync() });
@@ -3040,15 +3149,68 @@ window.addEventListener("load", function(){
   window.addEventListener(ev, function(){ hit = null }, {passive: true});
 });
 
+// tabs that a link opened
+// the Player Log and Discord open every link in a new tab, so they pile up. one that came in on a link and
+// wasn't clicked or typed in closes itself when the next link opens. help has the off switch
+var tabId = Math.random().toString(36).slice(2), tabBorn = Date.now(), tabLen = history.length, byLink = false, touched = false;
+var tabsGone = 0, tabsKept = false, goneT = 0;
+var tabSeen = !document.hidden; // false for a tab opened in the background that nobody has looked at yet
+document.addEventListener("visibilitychange", function(){ if (!document.hidden) tabSeen = true });
+// ix-tabs is "off", or how many times the note about it was shown
+function tabsOn() { return !TOUCH.matches && load("ix-tabs", 0) !== "off" }
+// the other tabs get this as a storage event, this one doesn't
+function tabSay(m) {
+  m.id = tabId;
+  try { localStorage.setItem("ix-tab", JSON.stringify(m)) } catch (e) {}
+}
+function goneNote(n, kept) {
+  tabsGone = n; tabsKept = kept;
+  clearTimeout(goneT);
+  if (n || kept) goneT = setTimeout(function(){ goneNote(0, false) }, 8000);
+  tray();
+}
+["mousedown", "touchstart", "keydown"].forEach(function(ev){
+  window.addEventListener(ev, function(e){
+    // ctrl+c, alt+tab and the like aren't using the page
+    if (ev == "keydown" && (e.ctrlKey || e.altKey || e.metaKey || /^(Shift|Control|Alt|Meta|OS|CapsLock)$/.test(e.key))) return;
+    touched = true;
+  }, {passive: true, capture: true});
+});
+window.addEventListener("storage", function(e){
+  var m, n;
+  if (e.key != "ix-tab" || !e.newValue) return;
+  try { m = JSON.parse(e.newValue) } catch (err) { return }
+  if (!m || m.id == tabId || !(Math.abs(Date.now() - m.t) < 5000)) return; // one that only got here now doesn't count
+  if (m.gone) {
+    // an older tab closed for this one. the note about it only shows the first few times
+    n = load("ix-tabs", 0);
+    if (m.gone != tabId || n === "off") return;
+    if (!tabsGone) { if (n >= 3) return; save("ix-tabs", (+n || 0) + 1) }
+    goneNote(tabsGone + 1, false);
+    return say("closed " + plural(tabsGone, "older tab") + " that a link opened");
+  }
+  // a newer link tab opened. this one goes if it came by a link too, was looked at, and nobody used it or is looking at it now
+  // a longer history means the tab went somewhere else and came back, so it has a Back worth keeping
+  if (!byLink || touched || !tabSeen || !document.hidden || cmp.length || history.length != tabLen || !tabsOn()) return;
+  if (m.t < tabBorn || (m.t == tabBorn && m.id < tabId)) return; // two opened at once, the later one stays
+  window.close();
+  if (window.closed) tabSay({t: Date.now(), gone: m.id}); // false when the browser said no, then the tab just stays
+});
+
 // start: a refresh or the tab coming back picks up where it was, a link opens what it points at
 if ("scrollRestoration" in history) history.scrollRestoration = "manual";
 (function(){
-  var h = cleanHash(location.hash), s = history.state;
+  var h = cleanHash(location.hash), s = history.state, nav = null;
+  try { nav = performance.getEntriesByType("navigation")[0] } catch (e) {}
+  // came in on a link from somewhere else: no saved step (a refresh, Back or a restored tab has one),
+  // not our own "open in a new tab", and not a move link, that one waits for an answer
+  byLink = !!h && !s && !/^move=/.test(h) && (!nav || nav.type == "navigate") && document.referrer.split("#")[0] != location.href.split("#")[0];
   if (/^(loadout|move)=/.test(h)) { draw("cold"); fromLink() }
   else if (s && s.ix && s.h == h) restore(s, true);
   else if (h) fromLink();
   else draw("cold");
   remember(false);
+  if (byLink && tabsOn()) tabSay({t: tabBorn});
 })();
 
 // a copy for when there's no connection, see sw.js
