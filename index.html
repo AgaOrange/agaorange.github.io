@@ -174,8 +174,8 @@ p .linkbtn,li .linkbtn,#searchnote .linkbtn{font-size:inherit}
   display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px;padding:8px 30px;
   background:var(--paper);border-bottom:2px solid var(--gold);
   box-shadow:0 6px 10px -6px rgba(0,0,0,.45);
-  transform:translateY(-110%);visibility:hidden;transition:transform .15s ease-out,visibility 0s .15s}
-#mini.on{transform:none;visibility:visible;transition:transform .15s ease-out}
+  transform:translateY(-110%);visibility:hidden}
+#mini.on{transform:none;visibility:visible}
 #mini label{width:var(--lab);margin-right:-12px;color:var(--head2);font-size:14px;font-weight:600}
 #ministatus{color:var(--faint);font-size:14px;font-variant-numeric:lining-nums tabular-nums}
 
@@ -451,7 +451,8 @@ dialog tbody th{border-bottom:1px solid var(--rule)}
 }
 @media (min-width:1001px){
   /* the four settings have a line of their own. the planner's limits stand beside the fields under it, in the one cell that's free there */
-  #plandlg[open]{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-auto-flow:dense;column-gap:40px;align-content:start}
+  #plandlg{grid-template-columns:minmax(0,1fr) auto;grid-auto-flow:dense;column-gap:40px;align-content:start} /* not on [open], it still needs them while it fades out */
+  #plandlg[open]{display:grid}
   #planbody{display:contents}
   #plandlg > *,#planbody > *{grid-column:1 / -1;min-width:0}
   #plandlg > #planset{grid-column:1}
@@ -651,7 +652,15 @@ dialog tbody th{border-bottom:1px solid var(--rule)}
 @media (max-width:339px){.headbtns button{padding:0 2px}}
 /* "any class or none" is a tight fit on the smallest phones */
 @media (max-width:379px){.unfold .picks{gap:8px} .unfold .picks select{padding:0 2px 0 5px}}
-@media (prefers-reduced-motion:reduce){#mini,#mini.on{transition:none}}
+/* only when animations aren't turned off in help. the rest that moves is come() in the script */
+[data-motion] #mini{transition:transform .15s ease-out,visibility 0s .15s}
+[data-motion] #mini.on{transition:transform .15s ease-out}
+/* a box that's closed fades out. for the script and for clicks it's gone at once, the browser only goes on showing it.
+   not on a phone, there it covers the whole page and one text would go through the other */
+@supports (overlay:auto){@media (min-width:761px){
+  [data-motion] dialog:not([open]),[data-motion] dialog:not([open])::backdrop{opacity:0;pointer-events:none;transition:opacity .12s ease-out,display .12s allow-discrete,overlay .12s allow-discrete}
+  [data-motion] dialog.plain,[data-motion] dialog.plain::backdrop{transition:none}
+}}
 /* high contrast mode drops shadows and fills */
 @media (forced-colors:active) and (min-width:761px){tr.cur td{outline:2px solid Highlight;outline-offset:-2px}}
 
@@ -740,6 +749,8 @@ dialog .side{top:68px}
   #qpair:has(#q:placeholder-shown),.key > :has(~ h2){display:none}
   /* the space kept for the bottom bar isn't needed */
   body{background:none;padding-bottom:0 !important}
+  /* printed in the middle of its fade */
+  .main,.side > *,dialog[open],#rows,#chips button,#planline,#planitems,.reading,#readbody summary ~ *{opacity:1 !important;transform:none !important}
   .wrap{max-width:none;margin:0;padding:0;border:0;box-shadow:none;background:none}
   header{margin:0 0 6px;padding:0 0 8px;background:none}
 
@@ -817,6 +828,11 @@ dialog .side{top:68px}
     <li>Tap or click a row to read the item. The star keeps it in your favorites and the bag puts it in your loadout.</li>
     <li>Pts is what the item costs in item points. Consumables are marked "slot" or "consumable".</li>
     <li>Your browser's back button works here, and a refresh keeps your place.</li>
+  </ul>
+  <h3>Animations</h3>
+  <ul>
+    <li>Things fade, pop and slide a little when you press something, and short jumps glide. If that lags for you, turn it off here.</li>
+    <li><label><input type="checkbox" id="motionoff">turn animations off</label></li>
   </ul>
   <h3>Search</h3>
   <ul>
@@ -1139,6 +1155,9 @@ var CLASSES = ["spellcaster","artificer","barbarian","bard","blood hunter","cler
 
 // newest first, shown under "what's new". [Name](#number) in an entry links the name to that item
 var NEWS = [
+  ["December 27, 2026", [
+    "Things fade, pop and slide a little when you press something now. If that lags on your phone or computer, help has a switch for it"
+  ]],
   ["December 25, 2026", [
     "The index has a new look. Your links, favorites, loadouts and dark mode all carry over",
     "The DMs cleared up the 7th level rule: only a spell that's 7th level or higher itself is off. Casting a lower one at a higher level is fine, so all 7 charges of a [Wand of Fireballs](#4791) work. The notes are updated",
@@ -1919,6 +1938,7 @@ function rowHtml(it) {
 // the list: find what matches, put it in order, then show it
 var Q = readQuery(""), ROOM = null; // ROOM is what's left in the open loadout while "fits my loadout" is on
 var seq = [], painted = 0, paintT = 0, typeT = 0, linkNote = "";
+var fresh = false; // the last draw came out different from the one before it
 var KINDS = [["consumable", "Consumables"], ["weapon", "Weapons"], ["armor", "Armor and shields"], ["wondrous", "Wondrous items"], ["ring", "Rings"], ["rsw", "Rods, staffs, wands"]];
 var PARTS = ["In the name", "In the type or tags", "Inside a longer word", "Mentioned in the item text"];
 
@@ -2318,6 +2338,7 @@ function draw(typed) {
   if (count && CLASSES.indexOf(f.who) > 0 && !(mine && me.on && !meOff))
     notes.push((count == 1 ? "This one is" : "These " + count + " are") + " locked to " + f.who + "s. For everything " + (f.who[0] == "a" ? "an " : "a ") + f.who + " can use, " +
       (mine ? 'tick "only show what I can use"' : "set your class") + ' under My character. <button type="button" class="linkbtn" data-me="' + f.who + '">' + (mine ? "tick it" : "set it to " + f.who) + '</button>');
+  fresh = out.length != seq.length || out.some(function(e, i){ return !Array.isArray(e) && e != seq[i] });
   seq = out; TEXTS = texts;
   markers(words);
   paint(typed === true || typed == "cold");
@@ -2433,13 +2454,13 @@ $("q").addEventListener("input", function(){ typing(this) });
   });
 });
 SELECTS.forEach(function(id){
-  $(id).addEventListener("change", function(){ changing(); f[id] = this.value; draw() });
+  $(id).addEventListener("change", function(){ changing(); f[id] = this.value; draw(); listIn() });
 });
 CHECKS.forEach(function(id){
   $(id).addEventListener("change", function(){
     if (id == "favonly" && !this.checked && f.old && !f.seenonly) return showOnly("fav", false);
     changing();
-    f[id] = this.checked; draw(); tray();
+    f[id] = this.checked; draw(); tray(); listIn();
   });
 });
 $("rarities").addEventListener("change", function(e){
@@ -2448,14 +2469,51 @@ $("rarities").addEventListener("change", function(e){
   changing();
   if (e.target.checked) f.rar.push(r);
   else f.rar = f.rar.filter(function(x){ return x != r });
-  draw();
+  draw(); listIn();
 });
-$("thname").onclick = function(){ changing(); f.sort = "name"; showFilters(); draw() };
-$("thrar").onclick = function(){ changing(); f.sort = f.sort == "rarity" ? "rarity-" : "rarity"; showFilters(); draw() };
+$("thname").onclick = function(){ changing(); f.sort = "name"; showFilters(); draw(); listIn() };
+$("thrar").onclick = function(){ changing(); f.sort = f.sort == "rarity" ? "rarity-" : "rarity"; showFilters(); draw(); listIn() };
+// the switch in help. until they've picked, it goes by what the device asks for
+var REDUCE = matchMedia("(prefers-reduced-motion: reduce)"), motion, unsaved = ""; // unsaved is their pick when it couldn't be saved
+function motionSet() {
+  motion = unsaved || load("ix-motion", "");
+  if (motion != "on" && motion != "off") motion = "";
+  var off = motion ? motion == "off" : REDUCE.matches;
+  $("motionoff").checked = off;
+  $("mini").offsetHeight; // a bar that's already out when this turns on doesn't slide
+  if (off) document.documentElement.removeAttribute("data-motion"); else document.documentElement.setAttribute("data-motion", "");
+}
+function moves() { return document.documentElement.hasAttribute("data-motion") }
+// for something they just pressed or opened. never from anything that draws, or it plays again on every key.
+// something moving in or over a long list makes the browser go over the whole list again. a quick device doesn't notice.
+// when two items or stars in a row took a while to show up this one isn't quick, and then nothing moves while the list is long
+var slow = 0, slowStar = 0, timing = 0; // slow ones in a row. two and it stays that way
+function heavy() { return slow > 1 && (lazy() ? painted : seq.length) > 100 } // a computer gets the whole list, right after a redraw it just isn't in yet
+function come(el, from, part) {
+  if (!moves() || heavy() || !el.animate) return;
+  try { el.animate([from || {opacity: .4, transform: "translateY(-4px)"}, {}], {duration: 150, easing: "ease-out", pseudoElement: part || null}) } catch (e) { return } // an old browser just shows it
+  return true;
+}
+// the list, after a press that changed what's in it. never from typing, it'd blink on every word
+function listIn() { if (fresh && (slow < 2 || seq.length <= 100)) come($("rows"), {opacity: .6}) } // only the first rows are in by now, so it goes by seq
+// how long an item or a star took. the first frame comes before the page is laid out, so it's the second one that says.
+// a few pressed before the first one shows up don't count, that's slow anywhere. so is a list that's still coming in
+// a star is quicker than an item, so it has a count and a limit of its own. or a star after each item would keep setting it back
+function timeOpen(star) {
+  if (painted < seq.length || timing++) return;
+  var t = performance.now();
+  requestAnimationFrame(function(){ requestAnimationFrame(function(){
+    var n = timing, ms = performance.now() - t;
+    timing = 0;
+    if (n > 1 || slow > 1) return;
+    if (!star) slow = ms > 100 ? slow + 1 : 0;
+    else if ((slowStar = ms > 70 ? slowStar + 1 : 0) > 1) slow = 2;
+  }) });
+}
 // a short way glides. further than four screens it just goes there
 function goTo(y) {
   var far = Math.abs(y - window.pageYOffset) > 4 * window.innerHeight;
-  window.scrollTo({top: Math.max(0, y), behavior: far || matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
+  window.scrollTo({top: Math.max(0, y), behavior: far || !moves() ? "auto" : "smooth"});
 }
 // scroll so the heading ends up just under the search bar
 $("jump").addEventListener("click", function(e){ jumpTo(e.target, !e.detail) });
@@ -2492,7 +2550,11 @@ function azShow(on) {
   $("mini").classList.toggle("azon", on);
   $("azbtn").setAttribute("aria-expanded", on);
 }
-$("azbtn").onclick = function(){ azShow(!$("mini").classList.contains("azon")) };
+$("azbtn").onclick = function(){
+  var on = !$("mini").classList.contains("azon");
+  azShow(on);
+  if (on) come($("minijump"));
+};
 function miniShow(on) {
   if (!on && document.activeElement == $("q2")) return; // don't hide it mid-typing
   if (on) miniSync(); else azShow(false);
@@ -2530,7 +2592,11 @@ function fold(open) {
   $("foldbtn").setAttribute("aria-expanded", open);
   drawChips();
 }
-$("foldbtn").onclick = function(){ fold(!$("wrap").classList.contains("unfold")) };
+$("foldbtn").onclick = function(){
+  var open = !$("wrap").classList.contains("unfold");
+  fold(open);
+  document.querySelectorAll(open ? "#find .fold" : "#chips [data-off]").forEach(function(b){ come(b) }); // folded away, what's on shows as chips
+};
 // a phone shows the theme button beside the title, so it comes before the other five there, for the tab key too
 function headOrder() { var b = document.querySelector(".headbtns"); if (PHONE.matches) b.parentNode.insertBefore($("themebtn"), b); else b.appendChild($("themebtn")) }
 headOrder();
@@ -2571,6 +2637,9 @@ function toggle(tr) {
     opened[slug] = 1;
     tr.insertAdjacentHTML("afterend", detailRow(BYSLUG[slug]));
     markOpen();
+    // .side is sticky, so it's what's in it that moves. moving the box itself leaves the corners of its buttons a shade off
+    var came = [].map.call(tr.nextElementSibling.querySelectorAll(".main,.side > *"), function(b){ return come(b) });
+    if (came[0]) timeOpen();
     used(); sawItem(BYSLUG[slug]);
   }
   tr.classList.toggle("isopen", !!opened[slug]);
@@ -2885,7 +2954,7 @@ function toggleFav(slug) {
   if (favs[slug]) delete favs[slug]; else favs[slug] = 1;
   save("favs", Object.keys(favs));
   if (f.favonly) draw(); else starButtons(slug);
-  tray();
+  tray(true);
   say(BYSLUG[slug].name + (favs[slug] ? " added to favorites" : " removed from favorites"));
 }
 // one row's star, or all of them
@@ -2907,7 +2976,7 @@ function toggleCmp(slug, btn) {
 // compare is per tab, it's gone when the tab closes
 function cmpChanged() {
   try { sessionStorage.setItem("cmp", JSON.stringify(cmp)) } catch (e) {}
-  cmpButtons(); tray();
+  cmpButtons(); tray(true);
 }
 try { cmp = (JSON.parse(sessionStorage.getItem("cmp")) || []).filter(function(s){ return BYSLUG[s] }).slice(0, 3) } catch (e) {}
 function cmpButtons() {
@@ -2935,7 +3004,8 @@ function trayPad() {
   document.body.style.paddingBottom = th ? th + 14 + "px" : "";
   document.documentElement.style.scrollPaddingBottom = th ? th + 18 + "px" : "";
 }
-function tray() {
+// pressed is true when they put something in it or took something out
+function tray(pressed) {
   var n = Object.keys(favs).length, h = "", s = planSums(), c = checks(s);
   if (tabsKept) h += '<span class="status" role="status">link tabs stay open now, the switch is in help</span>';
   else if (tabsGone) h += '<span class="status" role="status">closed ' + plural(tabsGone, "older tab") + ' that a link opened <button type="button" class="linkbtn" data-open="tabs">stop closing them</button></span>';
@@ -2952,7 +3022,13 @@ function tray() {
   $("seenopen").classList.toggle("on", f.seenonly);
   $("seenopen").setAttribute("aria-pressed", f.seenonly);
   var a = document.activeElement, k = a && $("tray").contains(a) ? a.getAttribute("data-open") : "";
+  function bits() { return $("tray").querySelectorAll(".btn,.status") }
+  var was = [].map.call(bits(), function(b){ return b.textContent }); // the button that says something else after this gives a small bump
   $("tray").innerHTML = h;
+  if (h && pressed === true && !document.querySelector("dialog[open]")) { // in a box they aren't looking at the bar
+    if ($("tray").hidden) come($("tray"), {transform: "translateY(8px)"}); // no fade, the list would show through it
+    else [].forEach.call(bits(), function(b){ if (was.indexOf(b.textContent) < 0) come(b, {transform: "scale(1.06)"}) });
+  }
   $("tray").hidden = !h;
   trayPad();
   // keeps the keyboard on the button that was pressed, or the nearest thing to it
@@ -2978,6 +3054,7 @@ function showOnly(kind, on) {
     linkItem = null;
     showFilters(); showMe(); draw(); tray();
   });
+  listIn();
   if (on) { if (PHONE.matches) listTop(); else goTo(0) }
 }
 // on a phone, puts the start of the list at the top of the screen
@@ -3011,12 +3088,21 @@ function showCmp() {
 }
 // closing a box from code. the close event can come late, so it can't tell by itself who closed it
 function shut(d) { d.quiet = 1; d.close() }
+var hadBox = false; // a link is being opened over a box, which is shut by then
 function openDlg(id) {
   if ($(id).open) return;
   var push = PUSHES[id] && !restoring, other = document.querySelector("dialog[open]");
   if (push) flush();
+  [].forEach.call(document.querySelectorAll("dialog"), function(d){ d.classList.add("plain") }); // fading out, they'd show through this one
   if (other) shut(other);
+  // and no fade for this one when closing it goes back to the box before it
+  $(id).classList.toggle("plain", heavy() || !!(other && PUSHES[other.id]));
   $(id).showModal();
+  // the box itself doesn't fade, two texts through each other are a mess. a phone's covers all of the page
+  if (!other && !hadBox && !restoring && !$(id).classList.contains("old")) {
+    if (!PHONE.matches) come($(id), {opacity: .4}, "::backdrop");
+    come($(id), {transform: "translateY(" + (PHONE.matches ? 12 : 8) + "px)"});
+  }
   if (push) remember(true); // its own step, so Back closes it
 }
 
@@ -3087,9 +3173,13 @@ function undoPlan() {
 }
 function planChanged() {
   save("plans", {at: planAt, list: plans});
-  tray(); bagButtons();
+  tray(true); bagButtons();
   if (f.fits) draw();
-  if ($("plandlg").open) { drawPlan(); drawFound() }
+  if ($("plandlg").open) {
+    var was = $("planline").textContent;
+    drawPlan(); drawFound();
+    if ($("planline").textContent != was) come($("planline"), {transform: "translateY(4px)"});
+  }
   if ($("readdlg").open) drawRead();
 }
 function openPlan(i) {
@@ -3188,6 +3278,15 @@ function limitsHtml(s, link) {
     limit("Attuned items", s.att, s.maxAtt, true) + limit(s.rank ? "Above Rank " + s.rank + " <span>(" + topWord(s.rank) + ")</span>" : "Above the rank", s.rare, 0, s.rank > 0) + (s.banned ? limit("Banned items", s.banned, 0, true) : "") + '</tbody></table>';
 }
 function refocus(box, sel) { var b = $(box).querySelector(sel); if (b) b.focus(); return !!b }
+// they pressed an item's name, so its text opened or shut under it
+function readPressed(box, k) {
+  refocus(box, '[data-read="' + k + '"]');
+  // it can be in there twice, and then both open
+  if (reading[k]) [].forEach.call($(box).querySelectorAll('[data-read="' + k + '"]'), function(b){
+    var li = b.closest("li,tr");
+    come(li.querySelector(".reading") || li.nextElementSibling.querySelector(".reading"));
+  });
+}
 
 // the line under the planner's title
 function planLine(s) { $("planline").innerHTML = checks(s).map(redIf).join(", ") }
@@ -3692,7 +3791,7 @@ function between(n, lo, hi) { return Math.min(hi, Math.max(lo, Math.floor(+n) ||
   $("wakelbl").hidden = !navigator.wakeLock;
   showMe(); tray();
 })();
-function meChanged() { save("me", me); showMe(); draw(); tray(); if ($("plandlg").open) { drawPlan(); drawFound() } }
+function meChanged() { save("me", me); showMe(); draw(); tray(); if ($("plandlg").open) { drawPlan(); drawFound() } else if (!document.querySelector("dialog[open]")) listIn() }
 ["mecls","mecls2"].forEach(function(id){
   $(id).addEventListener("change", function(){
     changing();
@@ -3736,6 +3835,7 @@ function openBox(id, on) {
 $("newsopen").onclick = function(){
   openBox("news", $("news").hidden);
   if ($("news").hidden) return;
+  come($("news"));
   save("ix-news", NEWS[0][0]);
   this.textContent = "what's new";
 };
@@ -3750,7 +3850,16 @@ $("news").addEventListener("click", function(e){
   // the box can push the search form off the screen, and a jump right past it doesn't bring the little bar out
   setTimeout(function(){ miniShow($("find").getBoundingClientRect().bottom < 0) }, 0);
 });
-$("helpopen").onclick = function(){ openBox("help", $("help").hidden) };
+// the older entries in there and the parts of "read it". the click comes just before it opens.
+// line by line: Edge leaves anything that's cut over two columns pale until the end, and a line never is
+document.addEventListener("click", function(e){
+  var s = e.target.closest ? e.target.closest("summary") : null;
+  if (s && !s.parentNode.open) s.parentNode.querySelectorAll("summary ~ :not(ul), summary ~ ul > li").forEach(function(b){ come(b) });
+});
+$("helpopen").onclick = function(){
+  openBox("help", $("help").hidden);
+  if (!$("help").hidden) come($("help"));
+};
 $("help").addEventListener("click", function(e){
   var q = e.target.getAttribute("data-q");
   if (q === null) return;
@@ -3771,6 +3880,12 @@ $("howlink").onclick = function(){
   remember(true, true); // its own step, so Back comes back up
 };
 $("keysoff").addEventListener("change", function(){ save("ix-keys", this.checked ? "off" : "") });
+$("motionoff").addEventListener("change", function(){
+  var v = this.checked ? "off" : "on";
+  unsaved = save("ix-motion", v) ? "" : v;
+  motionSet();
+});
+onChange(REDUCE, motionSet);
 $("tabsoff").addEventListener("change", function(){ save("ix-tabs", this.checked ? "off" : 0) });
 [].forEach.call(document.querySelectorAll(".movelink"), function(b){ b.onclick = showMove });
 $("sharebtn").onclick = function(){
@@ -3829,7 +3944,7 @@ $("cmpbody").addEventListener("click", function(e){
   (document.querySelectorAll("#cmpbody [data-uncmp]")[Math.min(at, cmp.length - 1)] || document.querySelector('[data-close="cmpdlg"]')).focus();
 });
 $("plantabs").addEventListener("click", function(e){
-  var i = e.target.getAttribute("data-i"), mine, other;
+  var i = e.target.getAttribute("data-i"), was = planAt, mine, other;
   if (i === null) return;
   $("pastenote").textContent = "";
   if (i == "paste" || i == "move") {
@@ -3837,10 +3952,13 @@ $("plantabs").addEventListener("click", function(e){
     mine.hidden = !mine.hidden; other.hidden = true;
     if (i == "move" && !mine.hidden) drawMoveBox();
     drawTabs();
-    return i == "paste" && !mine.hidden ? $("pastetext").focus() : refocus("plantabs", '[data-i="' + i + '"]');
+    if (i == "paste" && !mine.hidden) $("pastetext").focus(); else refocus("plantabs", '[data-i="' + i + '"]');
+    if (!mine.hidden) come(mine);
+    return;
   }
   if (i == "new") newPlan("", []); else openPlan(+i);
   refocus("plantabs", '[data-i="' + planAt + '"]');
+  if (planAt != was) come($("planitems")); // another loadout's rows
 });
 $("pastego").onclick = pasteLog;
 $("movelinks").addEventListener("click", function(e){
@@ -3855,7 +3973,7 @@ $("sharebody").addEventListener("click", function(e){
     k = read.getAttribute("data-read");
     reading[k] = !reading[k];
     drawShared();
-    refocus("sharebody", '[data-read="' + k + '"]');
+    readPressed("sharebody", k);
   } else if (id == "shareread") {
     k = shared.items.every(function(p){ return reading["share " + p.s] });
     shared.items.forEach(function(p){ reading["share " + p.s] = !k });
@@ -3921,7 +4039,7 @@ $("found").addEventListener("click", function(e){
     k = read.getAttribute("data-read");
     reading[k] = !reading[k];
     drawFound();
-    refocus("found", '[data-read="' + k + '"]');
+    readPressed("found", k);
   } else if (e.target.hasAttribute("data-add")) addFound(BYSLUG[li.getAttribute("data-slug")]);
   else if (e.target.hasAttribute("data-more")) { foundMax += 20; drawFound() }
 });
@@ -3941,7 +4059,7 @@ $("planbody").addEventListener("click", function(e){
     k = read.getAttribute("data-read");
     reading[k] = !reading[k];
     drawPlan();
-    return refocus("planbody", '[data-read="' + k + '"]');
+    return readPressed("planbody", k);
   }
   if (k == "x") { takeOut(function(p, n){ return n == i }); refocus("planbody", '[data-copy="undo"]') }
   else if (k == "dec" || k == "inc") {
@@ -3990,12 +4108,12 @@ function turnOff(k) {
 $("chips").addEventListener("click", function(e){
   var b = e.target.closest("button"), v;
   if (!b) return;
-  if ((v = b.getAttribute("data-tag"))) clickTag(v);
+  if ((v = b.getAttribute("data-tag"))) { clickTag(v); listIn() }
   else if ((v = b.getAttribute("data-off")) == "favonly" || v == "seenonly") return showOnly(v == "favonly" ? "fav" : "seen", false);
   else {
     changing();
     if (v) turnOff(v); else f.q = swapToken(f.q, b.getAttribute("data-tok"), "");
-    showFilters(); showMe(); draw(); tray();
+    showFilters(); showMe(); draw(); tray(); listIn();
   }
   refocus("chips", "button");
 });
@@ -4016,11 +4134,14 @@ function chatText(it) {
   return "**[" + it.name + "](<" + itemLink(it) + ">)**\n" + a.join(", ") + (it.banned ? "\nBanned in Aurora." : "") + (noteOf(it) ? "\nNote: " + noteOf(it) : "") + (t ? "\n> " + t : "");
 }
 function rowAction(b) {
-  var slug = b.closest("tr").getAttribute("data-slug"), it = BYSLUG[slug], a = b.getAttribute("data-act"), row;
+  var slug = b.closest("tr").getAttribute("data-slug"), it = BYSLUG[slug], a = b.getAttribute("data-act"), on, row;
   used();
   if (a == "fav") toggleFav(slug);
   if (a == "plan") { addPlan(it); flash(b, "added", it.name + " added to " + plans[planAt].name) }
   if (a == "bag") { if (inPlan(slug)) removePlan(slug); else addPlan(it) }
+  // turned on, so it pops a little, unless the list was made again and it's gone. the f and b keys press these buttons too
+  on = a == "fav" ? favs[slug] : a == "bag" && inPlan(slug);
+  if (on && document.contains(b) && come(b.firstElementChild, {transform: "scale(.6)"})) timeOpen(true);
   if (a == "cmp") toggleCmp(slug, b);
   if (a == "link") copy(itemLink(it), b);
   if (a == "report") copy(reportText(it), b, "copied, paste it in Discord");
@@ -4054,6 +4175,7 @@ themeLabel();
 // nothing gets saved from here, or two tabs would go back and forth
 function resync() {
   $("tabsoff").checked = load("ix-tabs", 0) === "off"; // the switch in help, another tab may have flipped it
+  if (motion != null) motionSet(); // the start does the first one
   var had = RAW.plans, same = ["favs", "plans", "me", "theme", "ix-seen", "ix-past"].every(function(k){
     var raw;
     try { raw = localStorage.getItem(k) } catch (e) { return true } // can't read it, so keep what's here
@@ -4117,7 +4239,13 @@ document.addEventListener("keydown", function(e){
   document.documentElement.classList.add("keys"); // there's a keyboard, so a touch screen shows the help for these too
   if (e.ctrlKey || e.metaKey || e.altKey || $("keysoff").checked || document.querySelector("dialog[open]")) return;
   if (k == "/") { e.preventDefault(); return $($("mini").classList.contains("on") ? "q2" : "q").focus() }
-  if (k == "?") { openBox("help", true); return $("help").scrollIntoView({block: "nearest"}) }
+  if (k == "?") {
+    var was = $("help").hidden;
+    openBox("help", true);
+    $("help").scrollIntoView({block: "nearest"}); // before it moves, or it stops 4px off
+    if (was) come($("help"));
+    return;
+  }
   if (k == "j" || k == "k") return step(k == "j" ? 1 : -1);
   r = cur && document.querySelector('#rows tr.row[data-slug="' + cur + '"]');
   if (!r) return;
@@ -4177,8 +4305,9 @@ window.addEventListener("popstate", function(e){ if (e.state && e.state.ix) rest
 window.addEventListener("hashchange", function(){
   var s = history.state;
   if (s && s.ix && s.h == location.hash.slice(1)) return; // one of our own steps
-  [].forEach.call(document.querySelectorAll("dialog[open]"), shut);
-  fromLink();
+  var boxes = document.querySelectorAll("dialog[open]");
+  [].forEach.call(boxes, function(d){ d.classList.add("plain"); shut(d) });
+  hadBox = boxes.length > 0; fromLink(); hadBox = false;
   remember(false);
 });
 // fonts load late and move things
@@ -4253,6 +4382,8 @@ if ("scrollRestoration" in history) history.scrollRestoration = "manual";
   remember(false);
   if (!h && !(s && s.ix) && $("q").value.trim()) typing($("q")); // typed while the page was still loading
   if (byLink && tabsOn()) tabSay({t: tabBorn});
+  // nothing moves till the page has been up for a moment
+  requestAnimationFrame(function(){ setTimeout(motionSet, 100) });
 })();
 
 // a copy for when there's no connection, see sw.js
