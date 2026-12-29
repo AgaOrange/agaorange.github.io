@@ -684,6 +684,8 @@ dialog tbody th{border-bottom:1px solid var(--rule)}
   td.morecell .star,td.morecell .bag,td.morecell .more{width:40px;height:40px;margin:0;padding:10px;border:0;background:none}
   /* the plus keeps its small box, with room to press around it */
   td.morecell .more{position:relative;z-index:0;padding:0}
+  /* the ring goes around the small box, a wider one is over the line under the name */
+  td.morecell button:focus-visible{outline-offset:-5px}
   td.morecell .more:before{content:"";position:absolute;z-index:-1;inset:6px;border:1px solid var(--fieldline);border-radius:3px;background:var(--field)}
   /* a finger opens the row wherever it lands. the free post's link is in the open item */
   tr.row .tag,.fp{pointer-events:none}
@@ -897,7 +899,7 @@ td.cl{color:var(--faint)}
 <div class="wrap" id="wrap">
 <header>
   <h1>PA Index</h1>
-  <nav class="secs" aria-label="Sections"><a href="../">Items</a> <a href="../feats/">Feats</a> <b aria-current="page">Spells</b></nav>
+  <nav class="secs" aria-label="Sections"><a href="../">Items</a> <a href="../feats/">Feats</a> <b aria-current="page">Spells</b> <a href="../classes/">Classes</a></nav>
   <p class="lede">Every spell in the books Aurora allows, and Aurora's own, with class, level, casting time and range, and the ban list already sorted out. Click a row to open it<span class="mouse">, or click a name for its page on D&amp;D Beyond or World Anvil</span>.</p>
   <p id="tally"></p>
   <div class="headbtns">
@@ -937,7 +939,7 @@ td.cl{color:var(--faint)}
   </ul>
   <h3>My character</h3>
   <ul>
-    <li>The class, level and "casts spells" start from your character on the items page. Changes here count for the feats too, until you change it over there again.</li>
+    <li>The class, level and "casts spells" start from your character on the items page. Changes here count for the feats and classes too, until you change it over there again.</li>
     <li>"only my class's list, up to my level" goes by the class's own spell list and how high its spells go at your level. It isn't everything your character can cast. This tick is only for this page.</li>
   </ul>
   <h3>Animations</h3>
@@ -1142,7 +1144,7 @@ td.cl{color:var(--faint)}
 
 <p id="say" class="sr" aria-live="polite"></p>
 <script>
-var PAGES = [["", "Items", "an item"], ["feats", "Feats", "a feat"]];
+var PAGES = [["", "Items", "an item"], ["feats", "Feats", "a feat"], ["classes", "Classes", "a class or a part of one"]];
 var LIST = [
 {"key":"abi-dalzims-horrid-wilting","name":"Abi-Dalzim's Horrid Wilting","aka":["Horrid Wilting"],"lvl":8,"school":"necromancy","time":"action","range":"150 feet","area":"30-foot cube","comp":["v","s","m"],"mat":"a bit of sponge","dur":"instant","cls":["sorcerer","wizard"],"save":["con"],"dmg":["necrotic"],"tags":["damage"],"src":"XGE","pg":150,"ddb":"2367-abi-dalzims-horrid-wilting","kind":"own","text":"<p>Pick a point as the center of the cube. Every creature inside makes a Constitution save and takes 12d8 necrotic damage, or half as much if it succeeds.</p><p>Constructs and undead aren't affected at all. Plant creatures and water elementals have disadvantage on the save.</p><p>Nonmagical plants in the cube that aren't creatures, like trees and bushes, die on the spot.</p>"},
 {"key":"absorb-elements","name":"Absorb Elements","lvl":1,"school":"abjuration","time":"reaction","timeSay":"when you take acid, cold, fire, lightning or thunder damage","range":"self","comp":["s"],"dur":"1 round","cls":["artificer","druid","ranger","sorcerer","wizard"],"dmg":["acid","cold","fire","lightning","thunder"],"tags":["defense","damage"],"src":"XGE","pg":150,"ddb":"2368-absorb-elements","mine":"Aurora doesn't let you cast this on your own turn if you cast another leveled spell that turn. On someone else's turn it's fine.","kind":"own","text":"<p>You have resistance to the damage type that set it off until the start of your next turn, and that covers the damage you're reacting to.</p><p>On your next turn, your first hit with a melee attack deals an extra 1d6 damage of the same type. The spell then ends.</p>","higher":"<p>The extra melee damage goes up by 1d6 for each slot level above 1st.</p>"},
@@ -2063,8 +2065,10 @@ function ofKind(k) { return SEC.filters.filter(function(x){ return x.kind == k }
 function idsOf(k) { return ofKind(k).map(function(x){ return x.id }) }
 var SELECTS = idsOf("select").concat("sort"), CHECKS = idsOf("tick").concat("showbanned", "favonly");
 var ANYS = ofKind("any"); // a row of ticks, and one of them is enough
+// SEC.start is the id of the order a page starts with, when that isn't A to Z
+var START = SEC.start || "name";
 function freshFilters() {
-  var o = {q: "", tags: [], sort: "name", showbanned: false, favonly: false, seenonly: false};
+  var o = {q: "", tags: [], sort: START, showbanned: false, favonly: false, seenonly: false};
   SEC.filters.forEach(function(x){ if (x.kind == "select") o[x.id] = "all"; if (x.kind == "tick") o[x.id] = false; if (x.kind == "any") o[x.id] = [] });
   return o;
 }
@@ -2171,7 +2175,9 @@ function tyOf(it) { return it.ty || (it.ty = " " + flat(SEC.type(it))) }
 function metaOf(it) { return it.words || (it.words = " " + SEC.meta(it).map(flat).filter(Boolean).join(" ")) }
 // "At higher levels" is ours and in half of them, so it isn't text that can be found
 function noHeads(h) { return h.replace(/<h4>.*?<\/h4>/g, "") }
-function textOf(it) { return it.txt || (it.txt = " " + flat(noHeads(SEC.text(it)).replace(/<[^>]+>/g, " ").replace(/&[a-z#0-9]+;/g, " "))) }
+// what Find reads. SEC.findText is for a page where one shows the text of others too
+function readOf(it) { return noHeads(SEC.findText ? SEC.findText(it) : SEC.text(it)) }
+function textOf(it) { return it.txt || (it.txt = " " + flat(readOf(it).replace(/<[^>]+>/g, " ").replace(/&[a-z#0-9]+;/g, " "))) }
 // 0 in the name, 1 in the rest of the row, 2 inside a longer word of the name, 9 not there
 function nameRank(it, w) {
   var n = nmOf(it);
@@ -2191,6 +2197,7 @@ function wordRank(it, w, own) {
   var r = rank1(it, w, own), p = r ? manyOf(w) : "";
   return p ? Math.min(r, rank1(it, p, own)) : r;
 }
+Object.keys(SEC.odd || {}).forEach(function(w){ ODD[w] = SEC.odd[w] }); // more of those, for the words this page has
 // every word has to hit, the worst one decides
 function itemRank(it, words) {
   var worst = 0, i, r;
@@ -2281,24 +2288,26 @@ function nearNames(words, items) {
 }
 
 
-// the one that's called just that, name or short name
+// the ones that are called just that, name or short name. only the first one, unless SEC.twins is there: then a name can be there more than once, and it gives what to sort those by
 var CALLED = null;
-function called(t) {
+function allCalled(t) {
   if (!CALLED) {
     CALLED = Object.create(null);
-    ITEMS.forEach(function(it){ [it.name].concat(SEC.also(it)).forEach(function(n){ n = flat(n); if (!CALLED[n]) CALLED[n] = it }) });
+    ITEMS.forEach(function(it){ [it.name].concat(SEC.also(it)).forEach(function(n){ n = flat(n); if (!CALLED[n]) CALLED[n] = [it]; else if (SEC.twins && CALLED[n].indexOf(it) < 0) CALLED[n].push(it) }) });
   }
-  return CALLED[t];
+  return CALLED[t] || [];
 }
+function called(t) { return allCalled(t)[0] }
+function calledIn(t, list) { return allCalled(t).filter(function(it){ return list.indexOf(it) >= 0 })[0] }
 // the name that's one slip away from everything they typed. nothing when two of them are
 function closeName(t, list) {
-  var near = null, name, n;
+  var near = null, name, n, one;
   if (t.length < 4) return "";
   called(t); // makes CALLED
   for (n in CALLED) {
-    if (apart(t, n, 1) > 1 || list.indexOf(CALLED[n]) < 0) continue;
-    if (near && near != CALLED[n]) return "";
-    if (!near) { near = CALLED[n]; name = n }
+    if (apart(t, n, 1) > 1 || !(one = calledIn(n, list))) continue;
+    if (near && CALLED[n].indexOf(near) < 0) return "";
+    if (!near) { near = one; name = n }
   }
   return near ? [near.name].concat(SEC.also(near)).filter(function(x){ return flat(x) == name })[0].toLowerCase() : "";
 }
@@ -2306,7 +2315,7 @@ var TYPED = Object.keys(SEC.typed || {}).join("|");
 var WHOLE = '(?=(?:[^"]*"[^"]*")*[^"]*$)'; // not from the middle of a longer "phrase in quotes"
 // what's typed in Find: words, "exact phrases", -not, and the section's own like book:tce
 function readQuery(q) {
-  var out = {words: [], not: [], tests: [], chips: [], bad: [], banned: false};
+  var out = {words: [], not: [], tests: [], chips: [], bad: [], notes: [], banned: false, deep: false};
   var re = /(-?)(?:([a-z]+)(:|[<>]=?|=)("[^"]*"?|\S+)|"([^"]*)"?|(\S+))/g, m, t, w, all;
   q = q.toLowerCase();
   // "- wizard" is "-wizard". not "1st - 3rd"
@@ -2321,6 +2330,8 @@ function readQuery(q) {
     if (same) same.fn = function(it){ return fn(it) || t.fn(it) };
     else out.tests.push({not: !!no, any: !no && t.any, fn: t.fn});
     if (t.banned && !no) out.banned = true;
+    if (t.deep && !no) out.deep = true;
+    if (t.note && !no) out.notes.push(t.note); // what to know about it, over the list
     out.chips.push([(no ? "not " : "") + t.label, tok]);
   }
   // plain words that mean one of those, like "half feat". not when all of it is a name
@@ -2375,7 +2386,13 @@ function typedOk(it) {
   for (i = 0; i < Q.not.length; i++) if (wordRank(it, Q.not[i]) < 9) return false;
   return true;
 }
+// with SEC.deep some are only there once words are typed, in favorites, in recent and by a link. a typed filter can ask for them too
+var HIDE = false, PIN = null; // draw sets these
+function away(it) { return HIDE && it != PIN && SEC.deep(it) }
+// the one a link is open for
+function linked() { return linkItem && !f.seenonly && !f.old && linkItem.h == searchHash(f) ? BYSLUG[linkItem.id] : null }
 function keep(it) {
+  if (away(it)) return false;
   if (it.banned && !f.showbanned && !Q.banned) return false;
   if (f.favonly && !favs[it.slug]) return false;
   if (f.seenonly && seen.indexOf(it.slug) < 0) return false;
@@ -2472,12 +2489,14 @@ function markOpen() {
 }
 var SCRATCH = document.createElement("div");
 function plainOf(it) {
-  if (it.plain == null) {
-    // lines of a list that don't end in anything get a ; or they run together
-    SCRATCH.innerHTML = noHeads(SEC.text(it)).replace(/([^.,;:!?>])<\/li>\s*<li>/g, "$1;</li><li>").replace(/<\/(p|li|tr|h\d|t[dh])>/g, " ");
-    it.plain = SCRATCH.textContent.replace(/\s+/g, " ").trim();
-  }
+  if (it.plain == null) it.plain = plain(readOf(it));
   return it.plain;
+}
+function plain(h) {
+  // the cells of a table and the lines of a list don't always end in anything, and then they'd run together: "AC: 13. Speed: 20 feet"
+  h = h.replace(/([^.,;:!?>])((?:<\/\w+>)*<\/th>\s*<td)/g, "$1:$2").replace(/([^.,;:!?>])((?:<\/\w+>)*<\/t[dh]>\s*<t[dh])/g, "$1,$2").replace(/([^.,;:!?>])((?:<\/\w+>)*<\/t[dh]>\s*<\/tr>)/g, "$1.$2");
+  SCRATCH.innerHTML = h.replace(/([^.,;:!?>])<\/li>\s*<li>/g, "$1;</li><li>").replace(/<\/(p|li|tr|h\d|t[dh])>/g, " ");
+  return SCRATCH.textContent.replace(/\s+/g, " ").trim();
 }
 // three dots where a text was cut. a comma goes first, and a sentence that ended there has its own
 function cutOff(t) { t = t.replace(/[\s,;:]+$/, ""); return /[.!?]$/.test(t) ? t : t + "..." }
@@ -2499,8 +2518,8 @@ function snippet(it) {
 }
 var STAR = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3l1.9 4.9 5.3.3-4.1 3.4 1.3 5.1-4.4-2.8-4.4 2.8 1.3-5.1-4.1-3.4 5.3-.3z"/></svg>';
 function rowHtml(it) {
-  var isOpen = !!opened[it.slug], m = SEC.marks(it), why = TEXTS[it.slug] ? snippet(it) : "";
-  var h = '<tr class="row' + (it.banned ? ' banned' : '') + (isOpen ? ' isopen' : '') + '" data-slug="' + esc(it.slug) + '">';
+  var isOpen = !!opened[it.slug], aside = ASIDE[it.slug], m = (aside ? [[aside, ""]] : []).concat(SEC.marks(it)), why = TEXTS[it.slug] ? snippet(it) : "";
+  var h = '<tr class="row' + (it.banned ? ' banned' : '') + (aside ? ' aside' : '') + (isOpen ? ' isopen' : '') + '" data-slug="' + esc(it.slug) + '">';
   h += '<td class="item" role="rowheader"><a href="' + SEC.nameUrl(it) + '" target="_blank" rel="noopener">' + hl(it.name).replace(/([^<])\//g, "$1/<wbr>") + '</a><span class="kind sub">' + SEC.sub(it) + '</span>';
   if (m.length) h += '<span class="marks">' + m.map(function(x){ return '<span' + (x[1] ? ' class="' + x[1] + '"' : "") + '>' + esc(x[0]) + '</span>' }).join("") + '</span>';
   if (why) h += '<span class="why">' + why + '</span>';
@@ -2518,16 +2537,24 @@ var seq = [], painted = 0, paintT = 0, typeT = 0, linkNote = "";
 var fresh = false; // the last draw came out different from the one before it
 var PARTS = ["In the name", SEC.metaPart || "In what it needs or gives", "Inside a longer word", "Mentioned in the text"];
 
-// A to Z, or one of SEC.orders: {id, key: what to sort by, head: the line over the ones with that}
+// A to Z, or one of SEC.orders: {id, key: what to sort by, head: the line over the ones with that}. it can have then, what to sort by under
+// one heading, and top, which gives the entry that goes first there even when the filters leave it out. aside is what its row says then
 function orderNow() { return (SEC.orders || []).filter(function(x){ return x.id == f.sort })[0] }
-function order(a, b) { var o = orderNow(); return (o ? o.key(a) - o.key(b) : 0) || a.ord - b.ord }
+function order(a, b) { var o = orderNow(); return (o ? o.key(a) - o.key(b) || (o.then ? o.then(a) - o.then(b) : 0) : 0) || a.ord - b.ord }
+var ASIDE = Object.create(null); // the ones that are only there as the top, draw empties it
 // puts a heading in front of each letter or kind. a short A to Z list goes without, like the jump row
-function lineUp(list) {
-  var out = [], last = null, o = orderNow(), head;
+// one that's only there as the top isn't counted. words that were typed are about what they find, so then there's none, and none twice
+function lineUp(list, pin) {
+  var out = [], last = null, o = orderNow(), head, tops = o && o.top && !f.favonly && !Q.words.length && !Q.not.length && !Q.deep, top;
   if (!o && list.length < 20) return list;
   list.forEach(function(it){
     var L = it.name.charAt(0).toUpperCase(), k = o ? String(o.key(it)) : /[A-Z]/.test(L) ? L : "#";
-    if (k !== last) { head = ["letter", k, o ? o.head(it) : k, 0]; out.push(head); last = k }
+    if (k !== last) {
+      head = ["letter", k, o ? o.head(it) : k, 0]; out.push(head);
+      top = tops ? o.top(it) : null;
+      if (top && top != pin && list.indexOf(top) < 0 && (!top.banned || f.showbanned || Q.banned)) { out.push(top); ASIDE[top.slug] = o.aside }
+      last = k;
+    }
     head[3]++;
     out.push(it);
   });
@@ -2610,12 +2637,14 @@ function optText(id, v) {
   return o ? o.textContent.replace(/ \(\d+\)$/, "") : v;
 }
 // filters that are on, as [label, what to switch off]
+// a filter can have idle, which says that it does nothing by itself. then it isn't on, and it's in no link or title
+function idle(id, ff) { var x = SEC.filters.filter(function(x){ return x.id == id })[0]; return !!(x && x.idle && x.idle(ff)) }
 function chipWord(x, v) { return x.kind == "any" ? v.map(x.chip).join(", ") : x.kind == "tick" ? x.words : x.chip ? x.chip(v) : optText(x.id, v) }
 function activeFilters() {
   var a = [], d = freshFilters();
   SEC.filters.forEach(function(x){
     if (x.kind == "any") f[x.id].forEach(function(v){ a.push([x.chip(v), x.id + ":" + v]) });
-    else if (x.kind != "tags" && f[x.id] != d[x.id]) a.push([chipWord(x, f[x.id]), x.id]);
+    else if (x.kind != "tags" && f[x.id] != d[x.id] && !idle(x.id, f)) a.push([chipWord(x, f[x.id]), x.id]);
   });
   if (f.showbanned && !f.old && !f.seenonly) a.push(["banned shown", "showbanned"]); // favorites and recent set it themselves
   if (f.favonly) a.push([f.old ? "favorites" : "favorites only", "favonly"]);
@@ -2667,10 +2696,13 @@ function sameWords() {
 // say so when what they typed is in here but hidden. some is how many are shown.
 // comes back true when one of the hidden ones has the words in its name, so they're no typo
 function hiddenNote(words, base, notes, some) {
-  var why = {banned: 0, filters: 0, me: 0}, n = 0, one = null, named = false, a = [], typed = words.join(" "), whole = SEC.namesFirst && base.indexOf(called(Q.words.join(" "))) >= 0, it, k;
+  var why = {banned: 0, filters: 0, me: 0}, n = 0, one = null, named = false, a = [], typed = words.join(" "), all = Q.words.join(" "), there = calledIn(all, base), whole = SEC.namesFirst && there, it, k;
   ITEMS.forEach(function(x){
     var r = base.indexOf(x) >= 0 || !typedOk(x) ? 9 : itemRank(x, words);
     if (r > (whole ? 2 : 3)) return; // they typed one's name and it's there, so a hidden text with that word in it doesn't matter
+    if (SEC.twins && there && isName(x, all)) return; // another one with that name is in sight, so it's not what they miss
+    // and the same with only the start of the name typed, or an s behind it
+    if (SEC.twins && allCalled(flat(x.name)).some(function(o){ return base.indexOf(o) >= 0 && itemRank(o, words) < 9 })) return;
     var k = x.banned && !f.showbanned && !Q.banned ? "banned" : keep(x) ? "me" : "filters";
     why[k]++; n++;
     if (!r) named = true;
@@ -2729,9 +2761,10 @@ function say(t, wait) {
 
 function draw(typed) {
   clearTimeout(typeT); typeT = 0;
-  var hadFocus = focusIn(), notes = [], groups = null, pin = null, fixed, count, n, i, told, off, odd;
+  var hadFocus = focusIn(), notes = [], groups = null, pin = null, fixed, count, n, i, told, off, odd, noted, same;
   var inNote = !!(document.activeElement && document.activeElement.closest && document.activeElement.closest("#searchnote,#mehid,#pastline,#clearbtn"));
   Q = readQuery(f.q);
+  HIDE = !!SEC.deep && !Q.words.length && !Q.deep && !f.favonly && !f.seenonly; PIN = HIDE ? linked() : null;
   var base = ITEMS.filter(function(it){ return keep(it) && mineOk(it) });
   var typedText = Q.words.join(" "), words = Q.words.map(single), exact = flat(typedText);
   function spread(ws) {
@@ -2746,11 +2779,11 @@ function draw(typed) {
   if (words.length) {
     groups = spread(words);
     // one that's called just that always gets the note, however many others mention it
-    var gone = !!called(typedText) && base.indexOf(called(typedText)) < 0, near = "";
+    var gone = !!called(typedText) && !calledIn(typedText, base), near = "";
     var named = (size(groups) < 3 || gone) && hiddenNote(words, base, notes, size(groups));
     told = notes.length; // that note has the character in it too
-    // words that are no typo, SEC.noTypo says what about them
-    odd = !size(groups) && !named && SEC.noTypo ? SEC.noTypo(exact) : "";
+    // words that are no typo, SEC.noTypo says what about them. SEC.hint does that also when something has them
+    odd = SEC.hint && SEC.hint(exact) || (!size(groups) && !named && SEC.noTypo ? SEC.noTypo(exact) : "");
     if (odd) notes.push(esc(odd));
     // a slip in a name. when only texts have the words, one of them has to be no word at all
     if (SEC.namesFirst && !named && !odd && !groups[0].length && !groups[2].length) near = closeName(typedText, base);
@@ -2784,17 +2817,26 @@ function draw(typed) {
   if (linkNote) { notes.unshift(linkNote); linkNote = "" }
   $("copynote").textContent = ""; // it was about the search before this one
 
+  noted = notes.length; // one of these doesn't say why nothing's there
+  Q.notes.forEach(function(t){ notes.push(esc(t)) });
+
   var out = [], texts = {};
+  ASIDE = Object.create(null);
   function part(t) { out.push(["part", t]) }
   if (groups) {
     var phrase = " " + words.join(" "), many = groups.filter(function(g){ return g.length }).length > 1;
     groups[3].sort(function(a, b){ return (textOf(b).indexOf(phrase) >= 0) - (textOf(a).indexOf(phrase) >= 0) || order(a, b) });
     // best matches first. with another order picked it's one list, text matches last
-    if (f.sort == "name" || f.seenonly) groups.forEach(function(g, r){
+    var best = f.sort == "name" || f.sort == START;
+    if (best || f.seenonly) groups.forEach(function(g, r){
       if (!g.length) return;
-      if (r < 3) g.sort(function(a, b){ return (!r && SEC.namesFirst && f.sort == "name" && inName(b, words) - inName(a, words)) || (f.sort == "name" && (nmOf(b).indexOf(phrase) == 0) - (nmOf(a).indexOf(phrase) == 0)) || order(a, b) });
+      if (r < 3) g.sort(function(a, b){ return (!r && SEC.namesFirst && best && inName(b, words) - inName(a, words)) || (best && (nmOf(b).indexOf(phrase) == 0) - (nmOf(a).indexOf(phrase) == 0)) || order(a, b) });
       // one that's called exactly what was typed goes first
-      if (!r) g = g.filter(function(it){ return isName(it, exact) }).concat(g.filter(function(it){ return !isName(it, exact) }));
+      if (!r) {
+        same = g.filter(function(it){ return isName(it, exact) });
+        if (SEC.twins) same.sort(function(a, b){ return SEC.twins(a) - SEC.twins(b) });
+        g = same.concat(g.filter(function(it){ return !isName(it, exact) }));
+      }
       if (many && r) part(PARTS[r]);
       out = out.concat(g);
     });
@@ -2810,8 +2852,8 @@ function draw(typed) {
     out = f.seenonly ? base : lineUp(base);
     count = base.length;
     // a link shows what it's for first, so it's there before the rest of the list is painted
-    pin = linkItem && !f.seenonly && !f.old && linkItem.h == searchHash(f) ? BYSLUG[linkItem.id] : null;
-    if (pin && base.indexOf(pin) >= 0) out = [["part", "From the link"], pin].concat(lineUp(base.filter(function(x){ return x != pin })));
+    pin = linked();
+    if (pin && base.indexOf(pin) >= 0) out = [["part", "From the link"], pin].concat(lineUp(base.filter(function(x){ return x != pin }), pin));
     else pin = null;
   }
   fresh = out.length != seq.length || out.some(function(e, i){ return !Array.isArray(e) && e != seq[i] });
@@ -2836,12 +2878,12 @@ function draw(typed) {
   $("jump").className = f.sort == "name" ? "az" : ""; // letters are set in even columns, words aren't
   $("jump").hidden = !any || count < 20 || Object.keys(heads).length < 2; // a short list doesn't need it
   $("shown").textContent = count.toLocaleString();
-  $("total").textContent = ITEMS.filter(function(i){ return f.showbanned || Q.banned || !i.banned }).length.toLocaleString();
+  $("total").textContent = ITEMS.filter(function(i){ return (f.showbanned || Q.banned || !i.banned) && !away(i) }).length.toLocaleString();
   // how many the character hides. with words typed it's about what the words found, like the count line is
   off = me.on && !meOff && !(SEC.talk && typedText && !words.length) ? ITEMS.filter(function(it){ return keep(it) && !SEC.can(it, me) && (!words.length || itemRank(it, words) < 9) }).length : 0;
   $("empty").hidden = count > 0;
   // my character is folded away on a phone, so an empty list says it too when that's why
-  if (!count) $("empty").innerHTML = esc(emptyText(notes.length) + (off && !told && (words.length || !typedText) && SEC.emptyWhy ? " " + SEC.emptyWhy(me) : "")) + (named ? "" : sameWords()); // it's in here, only hidden
+  if (!count) $("empty").innerHTML = esc(emptyText(noted) + (off && !told && (words.length || !typedText) && SEC.emptyWhy ? " " + SEC.emptyWhy(me) : "")) + (named ? "" : sameWords()); // it's in here, only hidden
   $("searchnote").innerHTML = notes.map(function(x){ return "<span>" + x + "</span>" }).join("");
   $("mehid").innerHTML = !me.on ? "" : meOff ? 'off for now <button type="button" class="linkbtn" id="meback">turn back on</button>' : esc(SEC.mine(me) ? off + " hidden. " + SEC.unsure(me) : SEC.pickFirst);
   // nothing to clear and no search to link to until something is filtered
@@ -2869,6 +2911,7 @@ function draw(typed) {
 $("tally").innerHTML = SEC.tally();
 document.querySelector("th.morecell").insertAdjacentHTML("beforebegin", SEC.cols.map(function(c){ return '<th scope="col" class="' + c.cls + '">' + esc(c.head) + '</th>' }).join(""));
 $("sort").insertAdjacentHTML("beforeend", (SEC.orders || []).map(function(o){ return '<option value="' + o.id + '">' + esc(o.words) + '</option>' }).join(""));
+if (SEC.start) $("sort").value = START; // the first draw doesn't go through showFilters
 var TAGTICKS = document.querySelectorAll("#tagticks input"); // not every section has them
 if ($("tagticks")) $("tagticks").addEventListener("change", function(e){ clickTag(e.target.getAttribute("data-t")); listIn() });
 ofKind("select").forEach(function(x){
@@ -2882,14 +2925,20 @@ $("find").onsubmit = function(e){
   if (typeT) draw(true);
   if (TOUCH.matches && document.activeElement) document.activeElement.blur(); // puts the keyboard away
 };
+// the other pages of the index, and what a link to one is for. a page for characters may come later: a browser with an old copy of this page has to know the link by then
+var OTHERS = {feats: "a feat", spells: "a spell", classes: "a class or a part of one", sheet: "a character"};
+var TOOTHER = new RegExp("agaorange\\.github\\.io/(" + Object.keys(OTHERS).join("|") + ")(?=[/#\\s]|$)[^#\\s]*(#\\S+)?", "i");
+function pageName(p) { return p == "sheet" ? "characters" : p }
+function toOne(h) { return /^#([cj]=.|[^=]+$)/.test(h || "") } // to one thing and not to a search. c= and j= are a character
 var OWN = new RegExp(SEC.home.slice(8, -1).replace(/\./g, "\\.") + "(?=[/#\\s]|$)[^#\\s]*#?(\\S*)", "i");
 // a link to something that's on one of the other pages
 function otherLink(v) {
-  var p = /agaorange\.github\.io\/(feats|spells|classes)(?=[\/#\s]|$)[^#\s]*(#\S+)?/i.exec(v), b = p ? null : /dndbeyond\.com\/(feats|spells)\/(?:\d+-?)?([\w-]*)/i.exec(v), to, name;
+  var p = TOOTHER.exec(v), b = p ? null : /dndbeyond\.com\/(feats|spells)\/(?:\d+-?)?([\w-]*)/i.exec(v), to, name;
   if (p || b) {
     to = PAGES.filter(function(x){ return x[0] == (p || b)[1].toLowerCase() })[0];
-    if (!to) return ""; // not there yet
-    if (p) return "That's a link to " + (p[2] && p[2].indexOf("=") < 0 ? to[2] : "the " + to[0] + " page") + '. <a href="../' + to[0] + "/" + esc(p[2] || "") + '">open it in the ' + to[0] + '</a>';
+    // not there when this page was made
+    if (!to) return p ? "That's a link to " + (toOne(p[2]) ? OTHERS[p[1].toLowerCase()] : "the " + pageName(p[1].toLowerCase()) + " page") + '. <a href="../' + p[1].toLowerCase() + "/" + esc(p[2] || "") + '">open it</a>' : "";
+    if (p) return "That's a link to " + (toOne(p[2]) ? to[2] : "the " + to[0] + " page") + '. <a href="../' + to[0] + "/" + esc(p[2] || "") + '">open it in the ' + to[0] + '</a>';
     name = b[2].replace(/-+/g, " ").trim();
     return "That's a link to " + to[2] + '. <a href="../' + to[0] + "/" + (name ? "#" + esc(new URLSearchParams({q: name}).toString()) : "") + '">look for it in the ' + to[0] + '</a>';
   }
@@ -3160,7 +3209,9 @@ function anyTicks() {
   [].forEach.call(document.querySelectorAll("[data-any] input"), function(b){ b.checked = f[b.closest("[data-any]").getAttribute("data-any")].indexOf(b.getAttribute("data-v")) >= 0 });
 }
 // what fewer people need can stand behind a button. it opens by itself when one of them is on, or nobody could see why the list is short
-function rareOn() { return [].some.call($("rare").querySelectorAll("input"), function(b){ return b.checked }) }
+function rareOn() {
+  return [].some.call($("rare").querySelectorAll("input"), function(b){ return b.checked }) || [].some.call($("rare").querySelectorAll("select"), function(b){ return f[b.id] != "all" && !idle(b.id, f) });
+}
 function rareOpen(open) {
   var on = rareOn();
   $("rare").hidden = !(open || on);
@@ -3197,7 +3248,7 @@ function searchHash(ff) {
   var p = new URLSearchParams(), d = freshFilters();
   ff = ff || f;
   if (ff.q) p.set("q", ff.q);
-  SELECTS.forEach(function(id){ if (ff[id] != d[id]) p.set(id, ff[id]) });
+  SELECTS.forEach(function(id){ if (ff[id] != d[id] && !idle(id, ff)) p.set(id, ff[id]) });
   ANYS.forEach(function(x){ if (ff[x.id].length) p.set(x.id, ff[x.id].join("|")) });
   if (ff.tags.length) p.set("tags", ff.tags.join("|"));
   LINKED.forEach(function(id){ if (ff[id]) p.set(id, "1") });
@@ -3227,7 +3278,7 @@ function cleanF(x) {
 // a search in a few words, for the tab title and the recent list
 function describe(ff) {
   var d = freshFilters();
-  return [ff.q].concat(SEC.filters.filter(function(x){ return x.kind == "any" ? ff[x.id].length : x.kind != "tags" && ff[x.id] != d[x.id] }).map(function(x){ return chipWord(x, ff[x.id]) }),
+  return [ff.q].concat(SEC.filters.filter(function(x){ return x.kind == "any" ? ff[x.id].length : x.kind != "tags" && ff[x.id] != d[x.id] && !idle(x.id, ff) }).map(function(x){ return chipWord(x, ff[x.id]) }),
     ff.tags.map(function(t){ return SEC.tags[t] })).filter(Boolean).join(", ");
 }
 
@@ -3262,8 +3313,10 @@ function spot() {
   return end < barHeight() + 8 ? {y: y, under: -end} : {y: y};
 }
 function viewKey(h, dlg) { return h + " " + (f.favonly ? 1 : 0) + (f.seenonly ? 1 : 0) + (how ? 1 : 0) + " " + dlg }
+// what it's called where nothing else says whose it is, for a page with twins
+function fullName(it) { return SEC.full ? SEC.full(it) : it.name }
 function titleFor() {
-  var t = linkItem && BYSLUG[linkItem.id] ? BYSLUG[linkItem.id].name : f.seenonly ? "recent" : f.favonly && f.old ? "favorites" : describe(f);
+  var t = linkItem && BYSLUG[linkItem.id] ? fullName(BYSLUG[linkItem.id]) : f.seenonly ? "recent" : f.favonly && f.old ? "favorites" : describe(f);
   return (t ? t + " - " : "") + SEC.Name + " - PA Index";
 }
 function remember(push, toHow) {
@@ -3389,11 +3442,12 @@ function flash(btn, text, all) {
   clearTimeout(btn.timer);
   btn.timer = setTimeout(function(){ btn.innerHTML = btn.getAttribute("data-text"); btn.removeAttribute("data-text"); btn.style.minWidth = "" }, 1800);
 }
+// SEC.brief is a shorter one for "report a mistake", for a page that shows more than one text at once
 function plainText(it) {
-  SCRATCH.innerHTML = SEC.text(it).replace(/<\/(p|li|tr|h\d)>/g, "\n").replace(/<\/t[dh]>/g, "  ");
+  SCRATCH.innerHTML = (SEC.brief ? SEC.brief(it) : SEC.text(it)).replace(/<\/(p|li|tr|h\d)>/g, "\n").replace(/<\/t[dh]>/g, "  ");
   return SCRATCH.textContent.replace(/ +\n/g, "\n").replace(/\n\s*\n+/g, "\n").trim();
 }
-function nameLink(it) { return "[" + it.name + "](<" + SEC.home + "#" + it.slug + ">)" }
+function nameLink(it) { return "[" + fullName(it) + "](<" + SEC.home + "#" + it.slug + ">)" }
 function reportText(it) {
   var t = plainText(it);
   if (t.length > 1200) t = cutOff(t.slice(0, 1200).replace(/\s+\S*$/, "")); // has to fit in a Discord message
@@ -3498,12 +3552,16 @@ function listTop() {
   var el = !$("chipline").hidden ? $("chipline") : !$("jump").hidden ? $("jump") : null;
   goTo(window.pageYOffset + (el ? el.getBoundingClientRect().top - 6 : $("rows").getBoundingClientRect().top - $("mini").offsetHeight - 6));
 }
-// SEC.cmp has the lines. one that's long (true, or "label" to say what it is) goes over the text on a phone, which is too narrow for three texts side by side
+// SEC.cmp has the lines, and SEC.cmpSkip leaves out the ones none of them has. one that's long (true, or "label" to say what it is) goes over the text on a phone, which is too narrow for three texts side by side
 function showCmp() {
   var its = cmp.map(function(s){ return BYSLUG[s] }), phone = PHONE.matches, h;
   // on a phone the line that says it's banned is far down, over its own text
   function line(label, fn) { return '<tr><th scope="row">' + esc(label) + '</th>' + its.map(function(it){ return '<td>' + (fn(it, phone) || "-") + '</td>' }).join("") + '</tr>' }
-  function text(it) { return '<div class="text">' + warnHtml(it) + noteHtml(it) + SEC.text(it) + '</div>' }
+  // SEC.cmpShort is for the ones whose text is too long for this. the ban and our note are there anyway
+  function text(it) {
+    var t = warnHtml(it) + noteHtml(it) + (SEC.cmpShort && SEC.cmpShort(it) ? "" : SEC.text(it));
+    return t || !SEC.cmpShort ? '<div class="text">' + t + '</div>' : "";
+  }
   if (!its.length) h = '<p class="help">Open a ' + SEC.one + ' and click compare. You can pick up to 3.</p>';
   else {
     h = SEC.clash(its).map(function(t){ return '<p class="warn">' + esc(t) + '</p>' }).join("") +
@@ -3512,9 +3570,10 @@ function showCmp() {
       // the column is called by the name alone, not by the button under it
       return '<th scope="col" aria-label="' + n + '"><a href="#' + esc(it.slug) + '">' + n.replace(/\//g, "/<wbr>") + '</a>' + (phone && it.banned ? '<span class="marks"><span class="ban">banned</span></span>' : "<br>") + '<button type="button" class="linkbtn" data-uncmp="' + esc(it.slug) + '" aria-label="Remove ' + n + '">remove</button></th>';
     }).join("") + '</tr></thead><tbody>' +
-      SEC.cmp.map(function(x){ return phone && x[2] ? "" : line(x[0], x[1]) }).join("") + (phone ? "" : line("Text", text)) + '</tbody></table>';
+      SEC.cmp.filter(function(x){ return !SEC.cmpSkip || its.some(function(it){ return x[1](it, phone) }) }).map(function(x){ return phone && x[2] ? "" : line(x[0], x[1]) }).join("") + (phone || !its.some(text) ? "" : line("Text", text)) + '</tbody></table>';
     if (phone) h += its.map(function(it){
-      return '<h3>' + esc(it.name) + '</h3>' + SEC.cmp.map(function(x){ var t = x[2] && x[1](it); return t ? '<p class="help">' + (x[2] == "label" ? '<b>' + esc(x[0]) + ':</b> ' : "") + t + '</p>' : "" }).join("") + text(it);
+      var b = SEC.cmp.map(function(x){ var t = x[2] && x[1](it); return t ? '<p class="help">' + (x[2] == "label" ? '<b>' + esc(x[0]) + ':</b> ' : "") + t + '</p>' : "" }).join("") + text(it);
+      return b && '<h3>' + esc(it.name) + '</h3>' + b;
     }).join("");
   }
   $("cmpbody").innerHTML = h;
@@ -3692,7 +3751,7 @@ $("chips").addEventListener("click", function(e){
 });
 // one as a Discord message. SEC.chat has the lines between the name and the quote, or SEC.chatText does all of it
 function chatText(it) {
-  var t = plainOf(it), h = SEC.text(it), at = h.indexOf("<table");
+  var t = SEC.findText ? plain(noHeads(SEC.text(it))) : plainOf(it), h = SEC.text(it), at = h.indexOf("<table");
   // the quote stops before a table, which would paste as a run of words, and before a line that only names the table
   if (at >= 0) {
     SCRATCH.innerHTML = (h.slice(0, at).replace(/(<p><b>[^<]*<\/b><\/p>\s*)?(<div[^>]*>\s*)*$/, "") || h.replace(/<table[\s\S]*?<\/table>/g, "")).replace(/<\/(p|li|h\d)>/g, " ");
@@ -3841,11 +3900,16 @@ function fromLink(hash) {
     showFilters(); showMe(); draw(); tray();
     return;
   }
-  var it = BYSLUG[hash.toLowerCase()];
+  var part = hash.toLowerCase(), it, cut = false;
+  if (SEC.paths) part = part.replace(/%2f/g, "/").replace(/\/+$/, ""); // some apps write a slash like that
+  it = BYSLUG[part];
+  // "wizard/bladesinging/something" goes to what's there of it
+  while (!it && SEC.paths && part.indexOf("/") > 0) { part = part.slice(0, part.lastIndexOf("/")); it = BYSLUG[part]; cut = true }
   if (!it) { linkNote = "That link is for a " + SEC.one + " that isn't in here."; return goHome() }
   f = freshFilters(); // a filter could be hiding it
   meOff = true;
   f.showbanned = !!it.banned;
+  if (cut) linkNote = "The last part of that link isn't in here, so this is " + esc(it.name) + ".";
   opened[it.slug] = 1;
   linkItem = {id: it.slug, h: searchHash(f)};
   window.scrollTo(0, 0); // it goes first in the list, and from up here the draw doesn't paint down to where the page was
@@ -3853,6 +3917,7 @@ function fromLink(hash) {
   sawItem(it);
   rowFor(it.slug).querySelector(".more").focus({preventScroll: true});
   hit = {s: it.slug, off: null};
+  if (cut) { miniSync(); hit.off = rowFor(it.slug).getBoundingClientRect().top - $("searchnote").getBoundingClientRect().top + $("mini").offsetHeight + 4 } // or the note is over the screen
   showHit();
 }
 window.addEventListener("popstate", function(e){ if (e.state && e.state.ix) restore(e.state) });

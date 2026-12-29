@@ -685,6 +685,8 @@ dialog tbody th{border-bottom:1px solid var(--rule)}
   td.morecell .star,td.morecell .bag,td.morecell .more{width:40px;height:40px;margin:0;padding:10px;border:0;background:none}
   /* the plus keeps its small box, with room to press around it */
   td.morecell .more{position:relative;z-index:0;padding:0}
+  /* the ring goes around the small box, a wider one is over the line under the name */
+  td.morecell button:focus-visible{outline-offset:-5px}
   td.morecell .more:before{content:"";position:absolute;z-index:-1;inset:6px;border:1px solid var(--fieldline);border-radius:3px;background:var(--field)}
   /* a finger opens the row wherever it lands. the free post's link is in the open item */
   tr.row .tag,.fp{pointer-events:none}
@@ -793,7 +795,7 @@ dialog .side{top:68px}
 <div class="wrap" id="wrap">
 <header>
   <h1>PA Index</h1>
-  <nav class="secs" aria-label="Sections"><b aria-current="page">Items</b> <a href="feats/">Feats</a> <a href="spells/">Spells</a></nav>
+  <nav class="secs" aria-label="Sections"><b aria-current="page">Items</b> <a href="feats/">Feats</a> <a href="spells/">Spells</a> <a href="classes/">Classes</a></nav>
   <p class="lede">All the magic items from the books we're allowed in Aurora West Marches, with item points and the ban list already sorted out. Click a row to open its details<span class="mouse">, or click a name to go straight to D&amp;D Beyond</span>.</p>
   <p id="tally"></p>
   <div class="headbtns">
@@ -1009,7 +1011,7 @@ dialog .side{top:68px}
     <button type="button" class="btn" id="pastego">add loadouts</button>
   </div>
   <div id="movebox" hidden>
-    <p class="help">Favorites (feats and spells too), loadouts and your character are saved in this browser only. To get them on your phone or in another browser, copy the link and open it there. Everything is in the link itself, nothing gets uploaded.</p>
+    <p class="help">Favorites (feats, spells and classes too), loadouts and your character are saved in this browser only. To get them on your phone or in another browser, copy the link and open it there. Everything is in the link itself, nothing gets uploaded.</p>
     <div class="acts" id="movelinks"></div>
   </div>
   <p id="pastenote" class="help" role="status"></p>
@@ -1127,6 +1129,7 @@ var ASK7 = {
 };
 var FEATNAMES = "Aberrant Dragonmark|Actor|Adept of the Black Robes|Adept of the Red Robes|Adept of the White Robes|Alert|Artificer Initiate|Athlete|Bountiful Luck|Brutal Attacker|Cartomancer|Charger|Chef|Cosmopolitan|Crossbow Expert=cbe|Cruel|Crusher|Dagger Master|Defensive Duelist|Deft Weapon Master|Divinely Favored|Dragon Fear|Dragon Hide|Drow High Magic|Dual Wielder|Dungeon Delver|Durable|Dwarven Fortitude|Eldritch Adept|Elemental Adept|Elven Accuracy|Ember of the Fire Giant|Fade Away|Fey Teleportation|Fey Touched|Fighting Initiate|Firearm Specialist|Flames of Phlegethos|Flash Recall|Fury of the Frost Giant|Gift of the Chromatic Dragon|Gift of the Dracolich|Gift of the Gem Dragon|Gift of the Metallic Dragon|Gourmand|Grappler|Great Weapon Master=gwm|Guile of the Cloud Giant|Gunner|Healer|Heavily Armored|Heavy Armor Master=ham|Infernal Constitution|Initiate of High Sorcery|Inspiring Leader|Keen Intellect|Keen Mind|Keenness of the Stone Giant|Knight of the Crown|Knight of the Rose|Knight of the Sword|Light Armor Expert|Lightly Armored|Linguist|Lucky|Mage Slayer|Magic Initiate|Martial Adept|Master Craftsman|Medium Armor Master|Metamagic Adept|Mighty|Mobile|Moderately Armored|Mounted Combatant|Mystic Conflux|Observant|Orcish Fury|Peasant Weapon Master|Physician|Piercer|Poisoner|Polearm Master=pam|Prodigy|Psionic Adept|Remarkable Recovery|Resilient|Revenant Blade|Ritual Caster|Rune Shaper|Savage Attacker|Second Chance|Sentinel|Shadow Touched|Sharpshooter|Shield Master|Skill Expert|Skilled|Skulker|Slasher|Soul of the Storm Giant|Spell Sniper|Spelldriver|Squat Nimbleness|Squire of Solamnia|Strike of the Giants|Strixhaven Initiate|Strixhaven Mascot|Svirfneblin Magic|Tavern Brawler|Telekinetic|Telepathic|Thrown Arms Master|Tough|Toxicologist|Unyielding|Vanguard Adept|Vigor of the Hill Giant|Vital Sacrifice|War Caster=warcaster|Weapon Master|Wood Elf Magic|Wrestler";
 var SPELLNAMES = "Abi-Dalzim's Horrid Wilting=Horrid Wilting|Absorb Elements|Acid Splash|Adnohr's Arsenal|Aganazzar's Scorcher|Aid|Air Bubble|Alarm|Alter Self|Animal Friendship|Animal Messenger|Animal Shapes|Animate Dead|Animate Objects|Antagonize|Antilife Shell|Antimagic Field|Antipathy/Sympathy|Arcane Eye|Arcane Gate|Arcane Lock|Armor of Agathys|Arms of Hadar|Ashardalon's Stride|Astral Projection|Augury|Aura of Life|Aura of Purity|Aura of Restraint|Aura of Vitality|Awaken|Bane|Banishing Smite|Banishment|Barkskin|Beacon of Hope|Beast Bond|Beast Sense|Bestow Curse|Bigby's Hand=Arcane Hand|Binding Strike|Blade Barrier|Blade of Disaster|Blade Ward|Bless|Blight|Blinding Smite|Blindness/Deafness|Blink|Blur|Bones of the Earth|Booming Blade|Borrowed Knowledge|Branding Smite|Buffeting Swoop|Burning Hands|Call Lightning|Calm Emotions|Catapult|Catnap|Cause Fear|Ceremony|Chain Lightning|Chaos Bolt|Charm Monster|Charm Person|Chill Touch|Chromatic Orb|Circle of Death|Circle of Power|Clairvoyance|Cleansing Light|Clone|Cloud of Daggers|Cloudkill|Color Spray|Command|Commune|Commune with Nature|Compelled Duel|Comprehend Languages|Compulsion|Cone of Cold|Confusion|Conjure Animals|Conjure Barrage|Conjure Celestial|Conjure Elemental|Conjure Fey|Conjure Minor Elementals|Conjure Volley|Conjure Woodland Beings|Contact Other Plane|Contagion|Contingency|Continual Flame|Contract|Control Flames|Control Water|Control Weather|Control Winds|Cordon of Arrows|Counterspell|Create Bonfire|Create Food and Water|Create Homunculus|Create or Destroy Water=Create Water=Destroy Water|Create Spelljamming Helm|Create Undead|Creation|Crouton|Crown of Madness|Crown of Stars|Crusader's Mantle|Cure Wounds|Dancing Lights|Danse Macabre|Dark Star|Darkness|Darkvision|Darling's Mind Coil|Dawn|Daylight|Death Ward|Deathlight Censer|Delayed Blast Fireball|Demiplane|Destructive Wave|Detect Evil and Good|Detect Magic|Detect Poison and Disease|Detect Thoughts|Dimension Door=Dim Door|Disguise Self|Disintegrate|Dispel Evil and Good|Dispel Magic|Dissonant Whispers|Distort Value|Divination|Divine Favor|Divine Word|Dominate Beast|Dominate Monster|Dominate Person|Draconic Transformation|Dragon's Breath|Drawmij's Instant Summons=Instant Summons|Dream|Dream of the Blue Veil|Druid Grove|Druidcraft|Dust Devil|Earth Spear|Earth Tremor|Earthbind|Earthquake|Eldritch Blast|Elemental Bane|Elemental Weapon|Encode Thoughts|Enemies Abound|Enervation|Enhance Ability|Enlarge/Reduce|Ensnaring Strike|Enspell|Entangle|Enthrall|Erupting Earth|Etherealness|Evard's Black Tentacles=Black Tentacles|Expeditious Retreat|Eyebite|Fabricate|Faerie Fire|False Life|Far Step|Fast Friends|Fear|Feather Fall=Featherfall|Feeblemind|Feign Death|Find Familiar|Find Greater Steed|Find Steed|Find the Path|Find Traps|Finger of Death|Finnian's Frivolous Filibuster|Fire Bolt=Firebolt|Fire Shield|Fire Storm|Fireball|Fizban's Platinum Shield|Flame Arrows|Flame Blade|Flame Strike|Flaming Sphere|Flesh to Stone|Fly|Fog Cloud|Forbiddance|Forcecage|Foresight|Fortune's Favor|Freedom of Movement|Freedom of the Waves|Freedom of the Winds|Friends|Frostbite|Frostfire|Gaseous Form|Gate|Gaz's Arcane Rebuttal|Geas|Gentle Repose|Giant Insect|Gift of Alacrity|Gift of Gab|Glacial Waltz|Glibness|Globe of Invulnerability|Glyph of Warding|Goodberry|Grasping Vine|Gravity Fissure|Gravity Sinkhole|Grease|Greater Invisibility|Greater Restoration|Green-Flame Blade|Guardian of Faith|Guardian of Nature|Guarding Step|Guards and Wards|Guidance|Guiding Bolt|Gust|Gust of Wind|Hail of Thorns|Hallow|Hallucinatory Terrain|Harm|Haste|Heal|Healing Spirit|Healing Word|Heat Metal|Hellish Rebuke|Heroes' Feast|Heroism|Hex|Hold Monster|Hold Person|Holy Aura|Holy Weapon|Hunger of Hadar|Hunter's Mark|Hypnotic Pattern|Ice Knife|Ice Storm|Identify|Illusory Dragon|Illusory Script|Immolation|Immovable Object|Imprisonment|Incendiary Cloud|Incite Greed|Infernal Calling|Infestation|Inflict Wounds|Insect Plague|Intellect Fortress|Intuition|Investiture of Flame|Investiture of Ice|Investiture of Stone|Investiture of Wind|Invisibility|Invulnerability|Istfan's Azure Benediction|Jim's Glowing Coin|Jim's Magic Missile|Jump|Karlel's Magic Needle|Kinetic Jaunt|Knock|Legend Lore|Leomund's Secret Chest=Secret Chest|Leomund's Tiny Hut=Tiny Hut|Lesser Regenerate|Lesser Restoration|Levitate|Life Transference|Light|Lightning Arrow|Lightning Bolt|Lightning Lure|Locate Animals or Plants|Locate Creature|Locate Object|Longstrider|Maddening Darkness|Maelstrom|Mage Armor|Mage Hand|Magic Circle|Magic Jar|Magic Missile|Magic Mouth|Magic Stone|Magic Weapon|Magnify Gravity|Major Image|Mass Cure Wounds|Mass Heal|Mass Healing Word|Mass Polymorph|Mass Suggestion|Maximilian's Earthen Grasp=Earthen Grasp|Maze|Meld into Stone|Melf's Acid Arrow=Acid Arrow|Melf's Minute Meteors=Minute Meteors|Mending|Mental Prison|Message|Metallic Dragon's Breath|Meteor Swarm|Mighty Fortress|Mimic's Metamorphosis|Mind Blank|Mind Extension|Mind Sliver|Mind Spike|Minor Illusion|Mirage Arcane|Mirror Image|Mislead|Misty Step|Modify Memory|Mold Earth|Moonbeam|Mordenkainen's Faithful Hound=Faithful Hound|Mordenkainen's Magnificent Mansion=Magnificent Mansion|Mordenkainen's Private Sanctum=Private Sanctum|Mordenkainen's Sword=Arcane Sword|Motivational Speech|Move Earth|Muffling Strike|Nathair's Mischief|Negative Energy Flood|Nondetection|Nystul's Magic Aura=Arcanist's Magic Aura|Otiluke's Freezing Sphere=Freezing Sphere|Otiluke's Resilient Sphere=Resilient Sphere|Otto's Irresistible Dance=Irresistible Dance|Pass without Trace=PWT|Passwall|Pendragon Barrage|Phantasmal Force|Phantasmal Killer|Phantom Steed|Planar Ally|Planar Binding|Plane Shift|Plant Growth|Poison Spray|Polymorph|Power Word Heal|Power Word Kill|Power Word Pain|Power Word Stun|Prayer of Healing|Prestidigitation|Primal Savagery|Primordial Ward|Prismatic Spray|Prismatic Wall|Produce Flame|Programmed Illusion|Project Image|Protection from Energy|Protection from Evil and Good|Protection from Poison|Psiomancy|Psychic Scream|Pulse Wave|Purify Food and Drink|Pyrotechnics|Raise Dead|Rary's Telepathic Bond=Telepathic Bond|Raulothim's Psychic Lance|Ravenous Void|Ray of Enfeeblement|Ray of Frost|Ray of Sickness|Reality Break|Regenerate|Regulate Temperature|Reincarnate|Remove Curse|Resistance|Resurrection|Reverse Gravity|Revivify|Rime's Binding Ice|Rock Fang|Rope Trick|Sacred Flame|Sanctuary|Sapping Sting|Scatter|Scorching Ray|Scrying|Searing Smite|See Invisibility|Seeming|Sending|Sense Weakness|Sequester|Shadow Blade|Shadow of Moil|Shape Water|Shapechange|Shatter|Shield|Shield of Faith|Shillelagh|Shocking Grasp|Sickening Radiance|Silence|Silent Image|Silvery Barbs|Simulacrum|Skill Empowerment|Skywrite|Sleep|Sleet Storm|Slow|Snare|Snilloc's Snowball Swarm=Snowball Swarm|Song of Chills|Soul Cage|Soul Harrow|Spare the Dying|Speak with Animals|Speak with Dead|Speak with Plants|Spider Climb|Spike Growth|Spirit Guardians|Spirit of Death|Spirit Shroud|Spiritual Weapon|Spray of Cards|Staggering Smite|Steel Wind Strike|Stinking Cloud|Stone Bullet|Stone Shape|Stoneskin|Storm of Vengeance|Storm Sphere|Suggestion|Summon Aberration|Summon Beast|Summon Celestial|Summon Construct|Summon Draconic Spirit|Summon Elemental|Summon Fey|Summon Fiend|Summon Greater Demon|Summon Lesser Demons|Summon Shadowspawn|Summon Undead|Sunbeam|Sunburst|Sundering Swipe|Swift Quiver|Sword Burst|Symbol|Synaptic Static|Tasha's Caustic Brew=Caustic Brew|Tasha's Hideous Laughter=Hideous Laughter|Tasha's Mind Whip=Mind Whip|Tasha's Otherworldly Guise=Otherworldly Guise|Telekinesis|Telepathy|Teleport|Teleportation Circle=Teleport Circle|Temple of the Gods|Temporal Shunt|Tenser's Floating Disk=Floating Disk=Floating Disc|Tenser's Transformation|Tether Essence|Thaumaturgy|Thorn Whip|Thunder Step|Thunderclap|Thunderous Smite|Thunderwave|Tidal Wave|Time Ravage|Time Stop|Tiny Servant|Toll the Dead|Tongues|Transmute Rock|Transport via Plants|Tree Stride|True Polymorph|True Resurrection|True Seeing|True Strike|Tsunami|Unseen Servant|Vampiric Touch|Vicious Mockery|Vincen's Dayspring Palm|Vitriolic Sphere|Vortex Warp|Wall of Fire|Wall of Force|Wall of Ice|Wall of Light|Wall of Sand|Wall of Stone|Wall of Thorns|Wall of Water|Warding Bond|Warding Wind|Water Breathing|Water Walk|Watery Sphere|Web|Weird|Wheel of Inevitability|Whirlwind|Wind Walk|Wind Wall|Winter Rose's Bloom|Wish|Witch Bolt|Wither and Bloom|Word of Radiance|Word of Recall|Wrath of Nature|Wrathful Smite|Wristpocket|Zephyr Strike|Zone of Truth|Zyzack's Necromantic Creation";
+var CLASSNAMES = "artificer=Artificer|artificer/alchemist=Alchemist|artificer/animator=Animator|artificer/armorer=Armorer|artificer/artillerist=Artillerist|artificer/battle-smith=Battle Smith|artificer/weaver=Weaver|barbarian=Barbarian|barbarian/ancestral-guardian=Path of the Ancestral Guardian|barbarian/battlerager=Path of the Battlerager|barbarian/beast=Path of the Beast|barbarian/berserker=Path of the Berserker|barbarian/depths=Path of the Depths|barbarian/draconic-scourge=Path of the Draconic Scourge|barbarian/elemental-fury=Path of Elemental Fury|barbarian/giant=Path of the Giant|barbarian/juggernaut=Path of the Juggernaut|barbarian/storm-herald=Path of the Storm Herald|barbarian/totem-warrior=Path of the Totem Warrior|barbarian/wild-magic=Path of Wild Magic|barbarian/zealot=Path of the Zealot|bard=Bard|bard/creation=College of Creation|bard/eloquence=College of Eloquence|bard/fate=College of Fate|bard/glamour=College of Glamour|bard/lore=College of Lore|bard/resonance=College of Resonance|bard/shanties=College of Shanties|bard/spirits=College of Spirits|bard/swords=College of Swords|bard/tragedy=College of Tragedy|bard/valor=College of Valor|bard/whispers=College of Whispers|blood-hunter=Blood Hunter|blood-hunter/daywalker=Order of the Daywalker|blood-hunter/ghostslayer=Order of the Ghostslayer|blood-hunter/lycan=Order of the Lycan|blood-hunter/mutant=Order of the Mutant|blood-hunter/profane-soul=Order of the Profane Soul|blood-hunter/sacrifant=Order of the Sacrifant|blood-hunter/scalebearer=Order of the Scalebearer|blood-hunter/yokai-spirit=Order of the Yokai Spirit|cleric=Cleric|cleric/arcana=Arcana Domain|cleric/blood=Blood Domain|cleric/death=Death Domain|cleric/forge=Forge Domain|cleric/grave=Grave Domain|cleric/knowledge=Knowledge Domain|cleric/life=Life Domain|cleric/light=Light Domain|cleric/moon=Moon Domain|cleric/nature=Nature Domain|cleric/order=Order Domain|cleric/peace=Peace Domain|cleric/strength=Strength Domain|cleric/tempest=Tempest Domain|cleric/time=Time Domain|cleric/trickery=Trickery Domain|cleric/twilight=Twilight Domain|cleric/war=War Domain|cleric/water=Water Domain|cleric/wealth=Wealth Domain|druid=Druid|druid/blighted=Circle of the Blighted|druid/deepwoods=Circle of the Deepwoods|druid/dragon=Circle of the Dragon|druid/dreams=Circle of Dreams|druid/iron=Circle of Iron|druid/land=Circle of the Land|druid/moon=Circle of the Moon|druid/shepherd=Circle of the Shepherd|druid/spores=Circle of Spores|druid/stars=Circle of Stars|druid/wildfire=Circle of Wildfire|fighter=Fighter|fighter/arcane-archer=Arcane Archer|fighter/battle-master=Battle Master|fighter/bulwark=Bulwark|fighter/cavalier=Cavalier|fighter/cerastes-warrior=Cerastes Warrior|fighter/champion=Champion|fighter/echo-knight=Echo Knight|fighter/eldritch-knight=Eldritch Knight|fighter/gunslinger=Gunslinger|fighter/psi-warrior=Psi Warrior|fighter/purple-dragon-knight=Purple Dragon Knight|fighter/renegade=Renegade|fighter/rune-knight=Rune Knight|fighter/samurai=Samurai|fighter/valkyrie=Valkyrie|monk=Monk|monk/ascendant-dragon=Way of the Ascendant Dragon|monk/astral-self=Way of the Astral Self|monk/cobalt-soul=Way of the Cobalt Soul|monk/dancing-fist=Way of the Dancing Fist|monk/drunken-master=Way of the Drunken Master|monk/four-elements=Way of the Four Elements|monk/gun-kata=Way of Gun-Kata|monk/kensei=Way of the Kensei|monk/long-death=Way of the Long Death|monk/mercy=Way of Mercy|monk/open-hand=Way of the Open Hand|monk/righteous=Way of the Righteous|monk/shadow=Way of Shadow|monk/sun-soul=Way of the Sun Soul|paladin=Paladin|paladin/ancients=Oath of the Ancients|paladin/conquest=Oath of Conquest|paladin/crown=Oath of the Crown|paladin/devotion=Oath of Devotion|paladin/gallantry=Oath of Gallantry|paladin/glory=Oath of Glory|paladin/majesty=Oath of Majesty|paladin/oathbreaker=Oathbreaker|paladin/open-sea=Oath of the Open Sea|paladin/redemption=Oath of Redemption|paladin/storms=Oath of Storms|paladin/vengeance=Oath of Vengeance|paladin/watchers=Oath of the Watchers|ranger=Ranger|ranger/beast-master=Beast Master|ranger/drakewarden=Drakewarden|ranger/echo-hunter=Echo Hunter|ranger/fey-wanderer=Fey Wanderer|ranger/gloom-stalker=Gloom Stalker|ranger/horizon-walker=Horizon Walker|ranger/hunter=Hunter|ranger/monster-slayer=Monster Slayer|ranger/ravenguard=Ravenguard|ranger/saddlemaster=Saddlemaster|ranger/swarmkeeper=Swarmkeeper|rogue=Rogue|rogue/arcane-trickster=Arcane Trickster|rogue/assassin=Assassin|rogue/echo-thief=Echo Thief|rogue/inquisitive=Inquisitive|rogue/mastermind=Mastermind|rogue/phantom=Phantom|rogue/scout=Scout|rogue/soulknife=Soulknife|rogue/swashbuckler=Swashbuckler|rogue/thief=Thief|rogue/trapmaster=Trapmaster|rogue/vaultbreaker=Vaultbreaker|rogue/wild-card=Wild Card|sorcerer=Sorcerer|sorcerer/aberrant-mind=Aberrant Mind|sorcerer/clockwork-soul=Clockwork Soul|sorcerer/divine-soul=Divine Soul|sorcerer/draconic-bloodline=Draconic Bloodline|sorcerer/frozen-heart=Frozen Heart|sorcerer/infernal-heritage=Infernal Heritage|sorcerer/lunar-sorcery=Lunar Sorcery|sorcerer/runechild=Runechild|sorcerer/sanguine-heart=Sanguine Heart|sorcerer/shadow-magic=Shadow Magic|sorcerer/storm-sorcery=Storm Sorcery|sorcerer/wild-magic=Wild Magic|warlock=Warlock|warlock/archfey=The Archfey|warlock/celestial=The Celestial|warlock/dragon=The Dragon|warlock/fathomless=The Fathomless|warlock/fiend=The Fiend|warlock/genie=The Genie|warlock/great-old-one=The Great Old One|warlock/hexblade=The Hexblade|warlock/syndicate=The Syndicate|warlock/undead=The Undead|warlock/undying=The Undying|wizard=Wizard|wizard/abjuration=School of Abjuration|wizard/bladesinging=Bladesinging|wizard/blood-magic=Blood Magic|wizard/chronurgy-magic=Chronurgy Magic|wizard/conjuration=School of Conjuration|wizard/divination=School of Divination|wizard/enchantment=School of Enchantment|wizard/evocation=School of Evocation|wizard/graviturgy-magic=Graviturgy Magic|wizard/illusion=School of Illusion|wizard/improvisation=School of Improvisation|wizard/martial-magi=Martial Magi|wizard/necromancy=School of Necromancy|wizard/scribes=Order of Scribes|wizard/transmutation=School of Transmutation|wizard/war-magic=War Magic";
 // name -> [letter, colour var, points]
 var RAR = {
   "Common": ["C", "--c-common", 0],
@@ -1166,6 +1169,10 @@ var CLASSES = ["spellcaster","artificer","barbarian","bard","blood hunter","cler
 
 // newest first, shown under "what's new". [Name](#number) in an entry links the name to that item
 var NEWS = [
+  ["December 28, 2026, evening", [
+    "There's a page for classes: 14 of them and 175 subclasses, with what you get at each level. Type one's name in Find here and it points you to it",
+    "The Aberrant Dragonmark feat is fine to take, so its note about asking staff first is gone"
+  ]],
   ["December 28, 2026", [
     "This is the PA Index now, because it holds more than items. Everything you saved and every link still works",
     "There's a page for feats. Go there with the line under the title",
@@ -2223,7 +2230,7 @@ function countFor(q) {
   Q = was;
   return n;
 }
-// a feat's or a spell's name typed in full, or what it's called for short. the names come from src/feats/names.js and src/spells/names.js.
+// the name of a feat, a spell, a class or a subclass typed in full, or what it's called for short. the names come from the names.js in src/feats, src/spells and src/classes.
 // put in one list the first time somebody types
 var ELSE = null;
 function elseNote(q) {
@@ -2233,12 +2240,18 @@ function elseNote(q) {
     [[FEATNAMES, "a feat", "feats"], [SPELLNAMES, "a spell", "spells"]].forEach(function(p){
       p[0].split("|").forEach(function(x){
         x = x.split("=");
-        x.forEach(function(n){ n = flat(n); if (!ELSE[n]) ELSE[n] = [x[0], p[1], p[2]] });
+        x.forEach(function(n){ n = flat(n); if (!ELSE[n]) ELSE[n] = [x[0], p[1], p[2] + "/#" + flat(x[0]).replace(/ /g, "-")] });
       });
+    });
+    // these come with their key, wizard/bladesinging=Bladesinging, because it can't be told from the name
+    CLASSNAMES.split("|").forEach(function(x){
+      x = x.split("=");
+      var k = x.shift(), up = k.split("/"), what = up[1] ? (k[0] == "a" ? "an " : "a ") + up[0].replace(/-/g, " ") + " subclass" : "a class";
+      x.forEach(function(n){ n = flat(n); if (!ELSE[n]) ELSE[n] = [x[0], what, "classes/#" + k] });
     });
   }
   var x = ELSE[flat(q)];
-  return x ? esc(x[0]) + " is " + x[1] + '. <a href="' + x[2] + "/#" + flat(x[0]).replace(/ /g, "-") + '">show it</a>' : "";
+  return x ? esc(x[0]) + " is " + x[1] + '. <a href="' + x[2] + '">show it</a>' : "";
 }
 function draw(typed) {
   clearTimeout(typeT); typeT = 0;
@@ -2466,13 +2479,18 @@ $("find").onsubmit = function(e){
   if (typeT) draw(true);
   if (TOUCH.matches && document.activeElement) document.activeElement.blur(); // puts the keyboard away
 };
+// the other pages of the index, and what a link to one is for. a page for characters may come later: a browser with an old copy of this page has to know the link by then
+var OTHERS = {feats: "a feat", spells: "a spell", classes: "a class or a part of one", sheet: "a character"};
+var TOOTHER = new RegExp("agaorange\\.github\\.io/(" + Object.keys(OTHERS).join("|") + ")(?=[/#\\s]|$)[^#\\s]*(#\\S+)?", "i");
+function pageName(p) { return p == "sheet" ? "characters" : p }
+function toOne(h) { return /^#([cj]=.|[^=]+$)/.test(h || "") } // to one thing and not to a search. c= and j= are a character
 function typing(box) {
   var v = box.value.trim(), m = /agaorange\.github\.io\/[^#\s]*#(\S+)/.exec(v) || /dndbeyond\.com\/((?:magic-items|equipment)\/(\d+))/.exec(v);
-  var to = /agaorange\.github\.io\/(feats|spells|classes)(?=[\/#\s]|$)[^#\s]*(#\S*)?/i.exec(v), one = {feats: "a feat", spells: "a spell", classes: "a class"}, h;
+  var to = TOOTHER.exec(v), h;
   // a link to another page of the index. the search stays, and the note goes there
   if (to) {
     to[1] = to[1].toLowerCase(); to[2] = to[2] || "";
-    linkNote = "That's a link to " + (/^#[^=]+$/.test(to[2]) ? one[to[1]] : "the " + to[1] + " page") + '. <a href="' + to[1] + "/" + esc(to[2]) + '">open it</a>';
+    linkNote = "That's a link to " + (toOne(to[2]) ? OTHERS[to[1]] : "the " + pageName(to[1]) + " page") + '. <a href="' + to[1] + "/" + esc(to[2]) + '">open it</a>';
     $("q").value = $("q2").value = f.q;
     draw();
     h = $("find").getBoundingClientRect().top;
@@ -3476,17 +3494,21 @@ function openShared(hash) {
 }
 
 // #move=1&favs=4581-4607&me=wizard.cleric.7.1.0.0.2.1&p=4607a-4581x2~Boss+Fight
-// carries favorites, loadouts and the character to another device. from the other pages it's &feats=alert.war-caster and &spells=fireball.hex
-// and &char=drow.wizard..7.1, the species and the four boxes when they were changed over there
+// carries favorites, loadouts and the character to another device. from the other pages it's &feats=alert.war-caster, &spells=fireball.hex,
+// &classes=wizard/bladesinging.rogue/evasion and &char=drow.wizard..7.1, the species and the four boxes when they were changed over there
 var moving = null;
-function ofFeats(key) { var o = load(key, {}); return o && typeof o == "object" && !Array.isArray(o) ? o : {} } // what the feats or the spells page saved
-function featKeys(a) { return (Array.isArray(a) ? a : []).filter(function(k, i){ return typeof k == "string" && /^[a-z0-9-]{1,60}$/.test(k) && a.indexOf(k) == i }) }
+function ofFeats(key) { var o = load(key, {}); return o && typeof o == "object" && !Array.isArray(o) ? o : {} } // what one of the other pages saved
+// favorites from over there, by their key. only one from the classes can have parts, like wizard/bladesinging
+function featKeys(a, parts) {
+  var good = parts ? /^[a-z0-9-]+(\/[a-z0-9-]+)*$/ : /^[a-z0-9-]+$/;
+  return (Array.isArray(a) ? a : []).filter(function(k, i){ return typeof k == "string" && k.length <= 60 && good.test(k) && a.indexOf(k) == i });
+}
 // the character over there counts for as long as "was" says what's picked here. those pages write it the same way
 function meWord() { return [me.cls, me.cls2, me.lvl, +me.casts].join(".") }
 function ownBoxes(c) { return c.own && typeof c.own == "object" && c.own.was === meWord() ? cleanMe({cls: c.own.cls, cls2: c.own.cls2, lvl: c.own.lvl, casts: c.own.casts}) : null }
 function moveLinks() {
   var parts = [], links = [], ids = Object.keys(favs).map(function(s){ return idOf(BYSLUG[s]) }), p, i;
-  var feats = featKeys(ofFeats("ix-feats").favs), spells = featKeys(ofFeats("ix-spells").favs), c = ofFeats("ix-char"), own = ownBoxes(c), sp = typeof c.sp == "string" && /^[a-z-]{1,30}$/.test(c.sp) ? c.sp : "", who = [];
+  var feats = featKeys(ofFeats("ix-feats").favs), spells = featKeys(ofFeats("ix-spells").favs), classes = featKeys(ofFeats("ix-classes").favs, true), c = ofFeats("ix-char"), own = ownBoxes(c), sp = typeof c.sp == "string" && /^[a-z-]{1,30}$/.test(c.sp) ? c.sp : "", who = [];
   for (i = 0; i < ids.length; i += 150) parts.push(["favs", ids.slice(i, i + 150).join("-")]);
   if (me.cls || me.lvl || me.rank || me.slots || me.casts) who.push("me", [me.cls, me.cls2, me.lvl, +me.casts, me.prestige, me.rank, me.slots, +me.on].join("."));
   if (sp || own) who.push("char", sp + (own ? "." + [own.cls, own.cls2, own.lvl, +own.casts].join(".") : ""));
@@ -3494,6 +3516,7 @@ function moveLinks() {
   plans.forEach(function(x){ if (x.items.length) parts.push(["p", packItems(x.items) + "~" + x.name]) });
   for (i = 0; i < feats.length; i += 40) parts.push(["feats", feats.slice(i, i + 40).join(".")]);
   for (i = 0; i < spells.length; i += 40) parts.push(["spells", spells.slice(i, i + 40).join(".")]);
+  for (i = 0; i < classes.length; i += 20) parts.push(["classes", classes.slice(i, i + 20).join(".")]); // these are longer, and a slash takes up 3
   // Discord cuts a message at 2,000, so long ones get split. each link works on its own
   p = new URLSearchParams("move=1");
   parts.forEach(function(x){
@@ -3509,7 +3532,7 @@ function moveLinks() {
 }
 function openMove(hash) {
   var p = new URLSearchParams(hash), m = (p.get("me") || "").split("."), c = (p.get("char") || "").split("."), lost = {n: 0};
-  moving = {favs: [], plans: [], me: null, feats: featKeys(p.getAll("feats").join(".").split(".")).slice(0, 300), spells: featKeys(p.getAll("spells").join(".").split(".")).slice(0, 300), sp: /^[a-z-]{1,30}$/.test(c[0]) ? c[0] : "", own: null, done: "", part: /^\d+of\d+$/.test(p.get("part") || "") ? p.get("part").replace("of", " of ") : ""};
+  moving = {favs: [], plans: [], me: null, feats: featKeys(p.getAll("feats").join(".").split(".")).slice(0, 300), spells: featKeys(p.getAll("spells").join(".").split(".")).slice(0, 300), classes: featKeys(p.getAll("classes").join(".").split("."), true).slice(0, 300), sp: /^[a-z-]{1,30}$/.test(c[0]) ? c[0] : "", own: null, done: "", part: /^\d+of\d+$/.test(p.get("part") || "") ? p.get("part").replace("of", " of ") : ""};
   p.getAll("favs").join("-").split("-").forEach(function(id){ var it = BYID[id]; if (it && moving.favs.indexOf(it.slug) < 0) moving.favs.push(it.slug) });
   p.getAll("p").slice(0, 10).forEach(function(x){
     var cut = x.indexOf("~"), items = unpackItems(cut < 0 ? x : x.slice(0, cut), lost);
@@ -3528,6 +3551,7 @@ function drawMove() {
   if (m.favs.length) a.push(plural(m.favs.length, "favorite"));
   if (m.feats.length) a.push(plural(m.feats.length, "feat"));
   if (m.spells.length) a.push(plural(m.spells.length, "spell"));
+  if (m.classes.length) a.push(plural(m.classes.length, "class favorite"));
   if (m.plans.length) a.push(plural(m.plans.length, "loadout") + " (" + m.plans.map(function(x){ return x.name }).join(", ") + ")");
   if (who && (who.cls || who.lvl || who.rank || who.slots || who.casts)) a.push("a character" + (who.cls || who.lvl ? " (" + [who.cls, who.lvl ? "level " + who.lvl : ""].filter(Boolean).join(", ") + ")" : ""));
   else if (m.sp) a.push("your species");
@@ -3557,18 +3581,22 @@ function moveIn(swap) {
   var m = moving, n = 0, full = false, none = !me.cls && !me.lvl && !me.rank && !me.slots && !me.casts, who, got = [], kept, keptSp, nf;
   var o = ofFeats("ix-feats"), had = Array.isArray(o.favs) ? o.favs : [], own = ownBoxes(ofFeats("ix-char")), nfeat, it;
   var os = ofFeats("ix-spells"), hadSp = Array.isArray(os.favs) ? os.favs : [], nspell;
+  var oc = ofFeats("ix-classes"), hadCl = Array.isArray(oc.favs) ? oc.favs : [], nclass;
   if (none && own && !own.cls && !own.cls2 && !own.lvl && !own.casts) own = null; // emptied again over there
   who = m.me && (swap || (none && !own)); // one that was only picked on one of the other pages is a character too
   if (swap) { favs = {}; plans = [] }
   kept = m.me && !who && Object.keys(me).some(function(k){ return k != "on" && m.me[k] != me[k] }); // the link's character isn't the one here
   if (who) me = m.me;
-  // a link without feats or spells may be from an older page that doesn't know them, so replacing leaves them alone
+  // a link without feats, spells or classes may be from an older page that doesn't know them, so replacing leaves them alone
   if (swap && m.feats.length) had = [];
   nfeat = m.feats.filter(function(k){ return had.indexOf(k) < 0 });
   o.favs = had.concat(nfeat);
   if (swap && m.spells.length) hadSp = [];
   nspell = m.spells.filter(function(k){ return hadSp.indexOf(k) < 0 });
   os.favs = hadSp.concat(nspell);
+  if (swap && m.classes.length) hadCl = [];
+  nclass = m.classes.filter(function(k){ return hadCl.indexOf(k) < 0 });
+  oc.favs = hadCl.concat(nclass);
   nf = m.favs.filter(function(s){ return !favs[s] }).length;
   m.favs.forEach(function(s){ favs[s] = 1 });
   if (plans.length == 1 && !plans[0].items.length) plans.pop(); // nothing in it yet
@@ -3583,12 +3611,14 @@ function moveIn(swap) {
   save("favs", Object.keys(favs)); save("plans", {at: planAt, list: plans}); save("me", me);
   if (m.feats.length) save("ix-feats", o);
   if (m.spells.length) save("ix-spells", os);
+  if (m.classes.length) save("ix-classes", oc);
   it = charIn(swap, who, none, own);
   if (it == "kept") kept = !who;
   keptSp = !kept && m.sp && ofFeats("ix-char").sp != m.sp;
   if (nf) got.push(plural(nf, "favorite"));
   if (nfeat.length) got.push(plural(nfeat.length, "feat"));
   if (nspell.length) got.push(plural(nspell.length, "spell"));
+  if (nclass.length) got.push(plural(nclass.length, "class favorite"));
   if (n) got.push(plural(n, "loadout"));
   if (who) got.push("your character"); else if (it && it != "kept") got.push(it);
   m.done = "Done. " + (got.length ? (swap ? "This device now has " : "Added ") + listed(got) + "." : full ? "Nothing was added." : "Everything " + (kept ? "else " : "") + "in this link was already on this device.") +
@@ -4479,7 +4509,7 @@ if ("scrollRestoration" in history) history.scrollRestoration = "manual";
   // came in on a link from somewhere else: no saved step (a refresh, Back or a restored tab has one),
   // not our own "open in a new tab", not from the feats or another page of the index, and not a move link, that one waits for an answer
   byLink = !!h && !s && !/^move=/.test(h) && (!nav || nav.type == "navigate") && from != location.href.split("#")[0] &&
-    !(from.slice(0, at) == location.origin && /^\/(feats|spells|classes)\//.test(from.slice(at)));
+    !(from.slice(0, at) == location.origin && OTHERS.hasOwnProperty(from.slice(at).split("/")[1]));
   if (/^(loadout|move)=/.test(h)) { draw("cold"); fromLink() }
   else if (s && s.ix && s.h == h) restore(s, true);
   else if (h) fromLink();

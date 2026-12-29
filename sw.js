@@ -1,8 +1,8 @@
-// 2026-12-28
+// 2026-12-28, evening
 // that date changes with every upload. it makes this a new file, and then a browser gets all the pages again
 // keeps a copy of the index on the device so it still opens with no connection.
 // it always tries the real page first, the copy is only for when that fails or takes too long
-var CACHE = "index-1", PAGES = ["/", "/feats/", "/spells/"];
+var CACHE = "index-1", PAGES = ["/", "/feats/", "/spells/", "/classes/"];
 var NOPE = '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>PA Index</title><link rel="icon" href="data:,">' +
   '<style>:root{color-scheme:light dark}body{font:18px/1.5 Georgia,serif;margin:30px}</style><p>This page isn\'t saved on this device yet. <a href="/">Go to the items</a>.</p>';
 
