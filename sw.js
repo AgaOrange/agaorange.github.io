@@ -1,4 +1,4 @@
-// 2026-12-28, evening
+// 2026-12-30
 // that date changes with every upload. it makes this a new file, and then a browser gets all the pages again
 // keeps a copy of the index on the device so it still opens with no connection.
 // it always tries the real page first, the copy is only for when that fails or takes too long
