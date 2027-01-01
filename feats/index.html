@@ -651,6 +651,12 @@ dialog tbody th{border-bottom:1px solid var(--rule)}
   .readtools .btn{color:var(--head);background:var(--field);border-color:var(--fieldline)}
   #wakenote{order:2;flex-basis:100%}
 }
+/* the five pages need 336px in one line, and a phone has its width less 28. closer together they fit at 360 too.
+   on the smallest ones it's three and two, under each other. the widths are set because the page you're on is bold, and the others would move over for it */
+@media (max-width:375px){.secs{column-gap:14px}}
+@media (max-width:350px){.secs{display:grid;grid-template-columns:4em 6em auto;justify-content:start}}
+/* in one line the last name runs under the theme button, up to about 400 wide. the line starts under the button's box there, so a finger on Characters doesn't get the theme */
+@media (min-width:351px) and (max-width:430px){.secs{margin-top:9px}}
 /* all five buttons on one line, also with the number on what's new */
 @media (max-width:339px){.headbtns button{padding:0 2px}}
 /* "any class or none" is a tight fit on the smallest phones */
@@ -736,6 +742,9 @@ dialog .side{top:68px}
   .az button{flex:0 0 calc(100% / 14)}
   .wait #jump{min-height:72px}
 }
+/* two lines of pages stand far enough apart that a finger doesn't get the one below. bigger letters can break the line on any phone */
+@media (pointer:coarse) and (max-width:460px){.secs{row-gap:16px}}
+@media (pointer:coarse) and (max-width:350px){.secs{margin:4px 0 5px}}
 @media (pointer:coarse) and (max-width:760px){
   #find{padding:12px 0 4px}
   #jump.az button{min-height:40px}
@@ -835,7 +844,7 @@ th.morecell{width:80px}
 <div class="wrap" id="wrap">
 <header>
   <h1>PA Index</h1>
-  <nav class="secs" aria-label="Sections"><a href="../">Items</a> <b aria-current="page">Feats</b> <a href="../spells/">Spells</a> <a href="../classes/">Classes</a></nav>
+  <nav class="secs" aria-label="Sections"><a href="../">Items</a> <b aria-current="page">Feats</b> <a href="../spells/">Spells</a> <a href="../classes/">Classes</a> <a href="../sheet/">Characters</a></nav>
   <p class="lede">The feats we can take in Aurora West Marches, with what each one needs, what it gives and the ban list already sorted out. Click a row to open it<span class="mouse">, or click a name for its page on D&amp;D Beyond or World Anvil</span>.</p>
   <p id="tally"></p>
   <div class="headbtns">
@@ -874,7 +883,7 @@ th.morecell{width:80px}
   </ul>
   <h3>Animations</h3>
   <ul>
-    <li>Things fade, pop and slide a little when you press something, and short jumps glide. If that lags for you, turn it off here.</li>
+    <li>Things move a little when you press something. If that lags for you, turn it off here.</li>
     <li><label><input type="checkbox" id="motionoff">turn animations off</label></li>
   </ul>
   <h3>Search</h3>
@@ -1027,7 +1036,7 @@ th.morecell{width:80px}
 
 <p id="say" class="sr" aria-live="polite"></p>
 <script>
-var PAGES = [["", "Items", "an item"], ["spells", "Spells", "a spell"], ["classes", "Classes", "a class or a part of one"]];
+var PAGES = [["", "Items", "an item"], ["spells", "Spells", "a spell"], ["classes", "Classes", "a class or a part of one"], ["sheet", "Characters", "a character"]];
 var LIST = [
 {"key":"aberrant-dragonmark","name":"Aberrant Dragonmark","src":"ERLW","ddb":"26817-aberrant-dragonmark","needs":[],"needsSay":"no other dragonmark","up":["con"],"gives":["spell","hp"],"uses":"once per short or long rest (the 1st-level spell)","mine":"Silvery Barbs and Distort Value are on the sorcerer list but banned in Aurora, so neither can be your 1st-level spell.","kind":"own","checked":"book","text":"<p>+1 Constitution.</p><p>You learn one cantrip and one 1st-level spell from the sorcerer list. You can cast the 1st-level spell through your mark once per short or long rest. Constitution is your spellcasting ability for both.</p><p>When you cast that spell through the mark, you can spend and roll one of your Hit Dice:</p><ul><li><b>Even:</b> you gain that many temporary hit points.</li><li><b>Odd:</b> a random creature within 30 feet of you, other than you, takes that much force damage. If nobody else is in range, you take it.</li></ul><p>You decide what the mark looks like, and roll for its flaw:</p><table><thead><tr><th>d8</th><th>Flaw</th></tr></thead><tbody><tr><td>1</td><td>The mark always hurts</td></tr><tr><td>2</td><td>The mark whispers to you, not always clearly</td></tr><tr><td>3</td><td>The mark hisses out loud when you're stressed</td></tr><tr><td>4</td><td>Burned, scaly or withered skin around the mark</td></tr><tr><td>5</td><td>You make animals uneasy</td></tr><tr><td>6</td><td>Your mood swings each time you use the mark</td></tr><tr><td>7</td><td>Using the mark changes your looks a little</td></tr><tr><td>8</td><td>Awful nightmares after you use the mark</td></tr></tbody></table><p>Optional, only if the DM uses it: at 10th level you have a 10% chance of an epic boon, picked or rolled by the DM. If you don't get one, you have the same chance at your next level. Getting one costs you a Hit Die for good, and your hit point maximum drops by a roll of that die + your Constitution modifier (at least 1). Nothing can undo that.</p>"},
 {"key":"actor","name":"Actor","src":"PHB","ddb":"11-actor","needs":[],"up":["cha"],"gives":["skill"],"kind":"own","checked":"book","text":"<p>+1 Charisma.</p><p>Advantage on Charisma (Deception) and Charisma (Performance) checks made to pass yourself off as someone else.</p><p>You can mimic a person's speech or the sounds a creature makes, once you've listened to them for at least 1 minute. A listener can tell it's fake by beating your Charisma (Deception) check with a Wisdom (Insight) check.</p>"},
@@ -1875,7 +1884,7 @@ function rowHtml(it) {
   return h;
 }
 
-// the list: find what matches, put it in order, then show it
+// the list
 var Q = readQuery("");
 var seq = [], painted = 0, paintT = 0, typeT = 0, linkNote = "";
 var fresh = false; // the last draw came out different from the one before it
@@ -2031,10 +2040,10 @@ function sortMarks() {
   $("thname").parentNode.setAttribute("aria-sort", f.sort == "name" ? "ascending" : "none");
 }
 
-// for words this page doesn't have. PAGES is the other ones, buildsec.py puts it there
+// for words this page doesn't have. PAGES is the other ones, buildsec.py puts it there. the characters have no Find
 function sameWords() {
   if (!Q.words.length) return "";
-  var h = "#" + esc(new URLSearchParams({q: f.q}).toString().replace(/\.$/, "%2E")), a = PAGES.map(function(p){ return '<a href="../' + (p[0] && p[0] + "/") + h + '">' + p[1] + '</a>' });
+  var h = "#" + esc(new URLSearchParams({q: f.q}).toString().replace(/\.$/, "%2E")), a = PAGES.filter(function(p){ return p[0] != "sheet" }).map(function(p){ return '<a href="../' + (p[0] && p[0] + "/") + h + '">' + p[1] + '</a>' });
   return " Try the same words in " + (a.length > 1 ? a.slice(0, -1).join(", ") + " or " : "") + a[a.length - 1] + ".";
 }
 // say so when what they typed is in here but hidden. some is how many are shown.
@@ -2269,7 +2278,7 @@ $("find").onsubmit = function(e){
   if (typeT) draw(true);
   if (TOUCH.matches && document.activeElement) document.activeElement.blur(); // puts the keyboard away
 };
-// the other pages of the index, and what a link to one is for. a page for characters may come later: a browser with an old copy of this page has to know the link by then
+// the other pages of the index, and what a link to one is for. one that's here before its page is up helps a browser with an old copy of this one
 var OTHERS = {feats: "a feat", spells: "a spell", classes: "a class or a part of one", sheet: "a character"};
 var TOOTHER = new RegExp("agaorange\\.github\\.io/(" + Object.keys(OTHERS).join("|") + ")(?=[/#\\s]|$)[^#\\s]*(#\\S+)?", "i");
 function pageName(p) { return p == "sheet" ? "characters" : p }
@@ -2282,7 +2291,7 @@ function otherLink(v) {
     to = PAGES.filter(function(x){ return x[0] == (p || b)[1].toLowerCase() })[0];
     // not there when this page was made
     if (!to) return p ? "That's a link to " + (toOne(p[2]) ? OTHERS[p[1].toLowerCase()] : "the " + pageName(p[1].toLowerCase()) + " page") + '. <a href="../' + p[1].toLowerCase() + "/" + esc(p[2] || "") + '">open it</a>' : "";
-    if (p) return "That's a link to " + (toOne(p[2]) ? to[2] : "the " + to[0] + " page") + '. <a href="../' + to[0] + "/" + esc(p[2] || "") + '">open it in the ' + to[0] + '</a>';
+    if (p) return "That's a link to " + (toOne(p[2]) ? to[2] : "the " + pageName(to[0]) + " page") + '. <a href="../' + to[0] + "/" + esc(p[2] || "") + '">open it in the ' + pageName(to[0]) + '</a>';
     name = b[2].replace(/-+/g, " ").trim();
     return "That's a link to " + to[2] + '. <a href="../' + to[0] + "/" + (name ? "#" + esc(new URLSearchParams({q: name}).toString()) : "") + '">look for it in the ' + to[0] + '</a>';
   }

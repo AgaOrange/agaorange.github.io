@@ -651,6 +651,12 @@ dialog tbody th{border-bottom:1px solid var(--rule)}
   .readtools .btn{color:var(--head);background:var(--field);border-color:var(--fieldline)}
   #wakenote{order:2;flex-basis:100%}
 }
+/* the five pages need 336px in one line, and a phone has its width less 28. closer together they fit at 360 too.
+   on the smallest ones it's three and two, under each other. the widths are set because the page you're on is bold, and the others would move over for it */
+@media (max-width:375px){.secs{column-gap:14px}}
+@media (max-width:350px){.secs{display:grid;grid-template-columns:4em 6em auto;justify-content:start}}
+/* in one line the last name runs under the theme button, up to about 400 wide. the line starts under the button's box there, so a finger on Characters doesn't get the theme */
+@media (min-width:351px) and (max-width:430px){.secs{margin-top:9px}}
 /* all five buttons on one line, also with the number on what's new */
 @media (max-width:339px){.headbtns button{padding:0 2px}}
 /* "any class or none" is a tight fit on the smallest phones */
@@ -736,6 +742,9 @@ dialog .side{top:68px}
   .az button{flex:0 0 calc(100% / 14)}
   .wait #jump{min-height:72px}
 }
+/* two lines of pages stand far enough apart that a finger doesn't get the one below. bigger letters can break the line on any phone */
+@media (pointer:coarse) and (max-width:460px){.secs{row-gap:16px}}
+@media (pointer:coarse) and (max-width:350px){.secs{margin:4px 0 5px}}
 @media (pointer:coarse) and (max-width:760px){
   #find{padding:12px 0 4px}
   #jump.az button{min-height:40px}
@@ -936,7 +945,7 @@ details p > .alone{margin-left:0}
 <div class="wrap" id="wrap">
 <header>
   <h1>PA Index</h1>
-  <nav class="secs" aria-label="Sections"><a href="../">Items</a> <a href="../feats/">Feats</a> <a href="../spells/">Spells</a> <b aria-current="page">Classes</b></nav>
+  <nav class="secs" aria-label="Sections"><a href="../">Items</a> <a href="../feats/">Feats</a> <a href="../spells/">Spells</a> <b aria-current="page">Classes</b> <a href="../sheet/">Characters</a></nav>
   <p class="lede">Every class and subclass from the books Aurora allows, and Aurora's own, with what you get at each level and what a second class brings. Click a row to open it<span class="mouse">, or click a name for its page on D&amp;D Beyond or World Anvil</span>.</p>
   <p id="tally"></p>
   <div class="headbtns">
@@ -986,7 +995,7 @@ details p > .alone{margin-left:0}
   </ul>
   <h3>Animations</h3>
   <ul>
-    <li>Things fade, pop and slide a little when you press something, and short jumps glide. If that lags for you, turn it off here.</li>
+    <li>Things move a little when you press something. If that lags for you, turn it off here.</li>
     <li><label><input type="checkbox" id="motionoff">turn animations off</label></li>
   </ul>
   <h3>Search</h3>
@@ -1191,7 +1200,7 @@ details p > .alone{margin-left:0}
 
 <p id="say" class="sr" aria-live="polite"></p>
 <script>
-var PAGES = [["", "Items", "an item"], ["feats", "Feats", "a feat"], ["spells", "Spells", "a spell"]];
+var PAGES = [["", "Items", "an item"], ["feats", "Feats", "a feat"], ["spells", "Spells", "a spell"], ["sheet", "Characters", "a character"]];
 var LIST = [
 {"key":"artificer","is":"class","name":"Artificer","book":"TCE","also":["ERLW"],"ddb":"252717-artificer","line":"Turns plain gear into magic items at 2, adds to a check or save as a reaction at 7","hitDie":8,"saves":["con","int"],"prof":{"armor":["light","medium","shield"],"weapons":["simple"],"tools":{"fixed":["thieves-tools","artisans-tools/tinkers-tools"],"pick":1,"from":"artisans-tools"}},"skills":{"pick":2,"from":["Arcana","History","Investigation","Medicine","Nature","Perception","Sleight of Hand"]},"subAt":3,"subWord":"Artificer Specialist","subLevels":[3,5,9,15],"asi":[4,8,12,16,19],"cast":{"kind":"artificer","ability":"int","how":"prepared","from":1,"ritual":true,"count":{"add":"int","levels":0.5}},"cols":[["infusionsKnown","Infusions known"],["infusedItems","Infused items"],["cantrips","Cantrips"]],"levels":[[[["artificer/magical-tinkering","Magical Tinkering"],["artificer/spellcasting","Spellcasting"]],["","",2]],[[["artificer/infuse-item","Infuse Item"]],[4,2,2]],[[["@sub","Artificer Specialist"],["artificer/the-right-tool-for-the-job","The Right Tool for the Job"]],[4,2,2]],[[["@asi","Ability Score Improvement"]],[4,2,2]],[[["@sub","Artificer Specialist feature"]],[4,2,2]],[[["artificer/tool-expertise","Tool Expertise"]],[6,3,2]],[[["artificer/flash-of-genius","Flash of Genius"]],[6,3,2]],[[["@asi","Ability Score Improvement"]],[6,3,2]],[[["@sub","Artificer Specialist feature"]],[6,3,2]],[[["artificer/magic-item-adept","Magic Item Adept"]],[8,4,3]],[[["artificer/spell-storing-item","Spell-Storing Item"]],[8,4,3]],[[["@asi","Ability Score Improvement"]],[8,4,3]],[[],[8,4,3]],[[["artificer/magic-item-savant","Magic Item Savant"]],[10,5,4]],[[["@sub","Artificer Specialist feature"]],[10,5,4]],[[["@asi","Ability Score Improvement"]],[10,5,4]],[[],[10,5,4]],[[["artificer/magic-item-master","Magic Item Master"]],[12,6,4]],[[["@asi","Ability Score Improvement"]],[12,6,4]],[[["artificer/soul-of-artifice","Soul of Artifice"]],[12,6,4]]],"second":{"need":[["ab:int:13"]],"gain":{"armor":["light","medium","shield"],"tools":["thieves-tools","artisans-tools/tinkers-tools"]}}},
 {"key":"artificer/magical-tinkering","is":"feat","lvl":1,"name":"Magical Tinkering","book":"TCE","act":"action","kind":"own","text":"<p>As an action, touch a Tiny nonmagical object and give it 1 small magical property. You need thieves' tools or artisan's tools in hand.</p><ul><li><b>Light:</b> it sheds bright light for 5 feet and dim light for 5 more.</li><li><b>Message:</b> you speak a message of up to 6 seconds into it. It plays whenever a creature taps the object, and it can be heard from 10 feet away.</li><li><b>Smell or sound:</b> it keeps giving off a smell or a sound that isn't speech. You notice it from up to 10 feet away.</li><li><b>Picture:</b> a still image shows on one of its surfaces. It can mix drawings, shapes and up to 25 words of text.</li></ul><p>It lasts until you end it, which takes an action and a touch. An object can only have 1 of these at a time.</p><p>You can keep as many objects going as your Intelligence modifier (at least 1). Make 1 more and the oldest one stops.</p>"},
@@ -3948,7 +3957,7 @@ function rowHtml(it) {
   return h;
 }
 
-// the list: find what matches, put it in order, then show it
+// the list
 var Q = readQuery("");
 var seq = [], painted = 0, paintT = 0, typeT = 0, linkNote = "";
 var fresh = false; // the last draw came out different from the one before it
@@ -4104,10 +4113,10 @@ function sortMarks() {
   $("thname").parentNode.setAttribute("aria-sort", f.sort == "name" ? "ascending" : "none");
 }
 
-// for words this page doesn't have. PAGES is the other ones, buildsec.py puts it there
+// for words this page doesn't have. PAGES is the other ones, buildsec.py puts it there. the characters have no Find
 function sameWords() {
   if (!Q.words.length) return "";
-  var h = "#" + esc(new URLSearchParams({q: f.q}).toString().replace(/\.$/, "%2E")), a = PAGES.map(function(p){ return '<a href="../' + (p[0] && p[0] + "/") + h + '">' + p[1] + '</a>' });
+  var h = "#" + esc(new URLSearchParams({q: f.q}).toString().replace(/\.$/, "%2E")), a = PAGES.filter(function(p){ return p[0] != "sheet" }).map(function(p){ return '<a href="../' + (p[0] && p[0] + "/") + h + '">' + p[1] + '</a>' });
   return " Try the same words in " + (a.length > 1 ? a.slice(0, -1).join(", ") + " or " : "") + a[a.length - 1] + ".";
 }
 // say so when what they typed is in here but hidden. some is how many are shown.
@@ -4342,7 +4351,7 @@ $("find").onsubmit = function(e){
   if (typeT) draw(true);
   if (TOUCH.matches && document.activeElement) document.activeElement.blur(); // puts the keyboard away
 };
-// the other pages of the index, and what a link to one is for. a page for characters may come later: a browser with an old copy of this page has to know the link by then
+// the other pages of the index, and what a link to one is for. one that's here before its page is up helps a browser with an old copy of this one
 var OTHERS = {feats: "a feat", spells: "a spell", classes: "a class or a part of one", sheet: "a character"};
 var TOOTHER = new RegExp("agaorange\\.github\\.io/(" + Object.keys(OTHERS).join("|") + ")(?=[/#\\s]|$)[^#\\s]*(#\\S+)?", "i");
 function pageName(p) { return p == "sheet" ? "characters" : p }
@@ -4355,7 +4364,7 @@ function otherLink(v) {
     to = PAGES.filter(function(x){ return x[0] == (p || b)[1].toLowerCase() })[0];
     // not there when this page was made
     if (!to) return p ? "That's a link to " + (toOne(p[2]) ? OTHERS[p[1].toLowerCase()] : "the " + pageName(p[1].toLowerCase()) + " page") + '. <a href="../' + p[1].toLowerCase() + "/" + esc(p[2] || "") + '">open it</a>' : "";
-    if (p) return "That's a link to " + (toOne(p[2]) ? to[2] : "the " + to[0] + " page") + '. <a href="../' + to[0] + "/" + esc(p[2] || "") + '">open it in the ' + to[0] + '</a>';
+    if (p) return "That's a link to " + (toOne(p[2]) ? to[2] : "the " + pageName(to[0]) + " page") + '. <a href="../' + to[0] + "/" + esc(p[2] || "") + '">open it in the ' + pageName(to[0]) + '</a>';
     name = b[2].replace(/-+/g, " ").trim();
     return "That's a link to " + to[2] + '. <a href="../' + to[0] + "/" + (name ? "#" + esc(new URLSearchParams({q: name}).toString()) : "") + '">look for it in the ' + to[0] + '</a>';
   }

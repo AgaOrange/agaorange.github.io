@@ -651,6 +651,12 @@ dialog tbody th{border-bottom:1px solid var(--rule)}
   .readtools .btn{color:var(--head);background:var(--field);border-color:var(--fieldline)}
   #wakenote{order:2;flex-basis:100%}
 }
+/* the five pages need 336px in one line, and a phone has its width less 28. closer together they fit at 360 too.
+   on the smallest ones it's three and two, under each other. the widths are set because the page you're on is bold, and the others would move over for it */
+@media (max-width:375px){.secs{column-gap:14px}}
+@media (max-width:350px){.secs{display:grid;grid-template-columns:4em 6em auto;justify-content:start}}
+/* in one line the last name runs under the theme button, up to about 400 wide. the line starts under the button's box there, so a finger on Characters doesn't get the theme */
+@media (min-width:351px) and (max-width:430px){.secs{margin-top:9px}}
 /* all five buttons on one line, also with the number on what's new */
 @media (max-width:339px){.headbtns button{padding:0 2px}}
 /* "any class or none" is a tight fit on the smallest phones */
@@ -736,6 +742,9 @@ dialog .side{top:68px}
   .az button{flex:0 0 calc(100% / 14)}
   .wait #jump{min-height:72px}
 }
+/* two lines of pages stand far enough apart that a finger doesn't get the one below. bigger letters can break the line on any phone */
+@media (pointer:coarse) and (max-width:460px){.secs{row-gap:16px}}
+@media (pointer:coarse) and (max-width:350px){.secs{margin:4px 0 5px}}
 @media (pointer:coarse) and (max-width:760px){
   #find{padding:12px 0 4px}
   #jump.az button{min-height:40px}
@@ -899,7 +908,7 @@ td.cl{color:var(--faint)}
 <div class="wrap" id="wrap">
 <header>
   <h1>PA Index</h1>
-  <nav class="secs" aria-label="Sections"><a href="../">Items</a> <a href="../feats/">Feats</a> <b aria-current="page">Spells</b> <a href="../classes/">Classes</a></nav>
+  <nav class="secs" aria-label="Sections"><a href="../">Items</a> <a href="../feats/">Feats</a> <b aria-current="page">Spells</b> <a href="../classes/">Classes</a> <a href="../sheet/">Characters</a></nav>
   <p class="lede">Every spell in the books Aurora allows, and Aurora's own, with class, level, casting time and range, and the ban list already sorted out. Click a row to open it<span class="mouse">, or click a name for its page on D&amp;D Beyond or World Anvil</span>.</p>
   <p id="tally"></p>
   <div class="headbtns">
@@ -944,7 +953,7 @@ td.cl{color:var(--faint)}
   </ul>
   <h3>Animations</h3>
   <ul>
-    <li>Things fade, pop and slide a little when you press something, and short jumps glide. If that lags for you, turn it off here.</li>
+    <li>Things move a little when you press something. If that lags for you, turn it off here.</li>
     <li><label><input type="checkbox" id="motionoff">turn animations off</label></li>
   </ul>
   <h3>Search</h3>
@@ -1144,7 +1153,7 @@ td.cl{color:var(--faint)}
 
 <p id="say" class="sr" aria-live="polite"></p>
 <script>
-var PAGES = [["", "Items", "an item"], ["feats", "Feats", "a feat"], ["classes", "Classes", "a class or a part of one"]];
+var PAGES = [["", "Items", "an item"], ["feats", "Feats", "a feat"], ["classes", "Classes", "a class or a part of one"], ["sheet", "Characters", "a character"]];
 var LIST = [
 {"key":"abi-dalzims-horrid-wilting","name":"Abi-Dalzim's Horrid Wilting","aka":["Horrid Wilting"],"lvl":8,"school":"necromancy","time":"action","range":"150 feet","area":"30-foot cube","comp":["v","s","m"],"mat":"a bit of sponge","dur":"instant","cls":["sorcerer","wizard"],"save":["con"],"dmg":["necrotic"],"tags":["damage"],"src":"XGE","pg":150,"ddb":"2367-abi-dalzims-horrid-wilting","kind":"own","text":"<p>Pick a point as the center of the cube. Every creature inside makes a Constitution save and takes 12d8 necrotic damage, or half as much if it succeeds.</p><p>Constructs and undead aren't affected at all. Plant creatures and water elementals have disadvantage on the save.</p><p>Nonmagical plants in the cube that aren't creatures, like trees and bushes, die on the spot.</p>"},
 {"key":"absorb-elements","name":"Absorb Elements","lvl":1,"school":"abjuration","time":"reaction","timeSay":"when you take acid, cold, fire, lightning or thunder damage","range":"self","comp":["s"],"dur":"1 round","cls":["artificer","druid","ranger","sorcerer","wizard"],"dmg":["acid","cold","fire","lightning","thunder"],"tags":["defense","damage"],"src":"XGE","pg":150,"ddb":"2368-absorb-elements","mine":"Aurora doesn't let you cast this on your own turn if you cast another leveled spell that turn. On someone else's turn it's fine.","kind":"own","text":"<p>You have resistance to the damage type that set it off until the start of your next turn, and that covers the damage you're reacting to.</p><p>On your next turn, your first hit with a melee attack deals an extra 1d6 damage of the same type. The spell then ends.</p>","higher":"<p>The extra melee damage goes up by 1d6 for each slot level above 1st.</p>"},
@@ -2531,7 +2540,7 @@ function rowHtml(it) {
   return h;
 }
 
-// the list: find what matches, put it in order, then show it
+// the list
 var Q = readQuery("");
 var seq = [], painted = 0, paintT = 0, typeT = 0, linkNote = "";
 var fresh = false; // the last draw came out different from the one before it
@@ -2687,10 +2696,10 @@ function sortMarks() {
   $("thname").parentNode.setAttribute("aria-sort", f.sort == "name" ? "ascending" : "none");
 }
 
-// for words this page doesn't have. PAGES is the other ones, buildsec.py puts it there
+// for words this page doesn't have. PAGES is the other ones, buildsec.py puts it there. the characters have no Find
 function sameWords() {
   if (!Q.words.length) return "";
-  var h = "#" + esc(new URLSearchParams({q: f.q}).toString().replace(/\.$/, "%2E")), a = PAGES.map(function(p){ return '<a href="../' + (p[0] && p[0] + "/") + h + '">' + p[1] + '</a>' });
+  var h = "#" + esc(new URLSearchParams({q: f.q}).toString().replace(/\.$/, "%2E")), a = PAGES.filter(function(p){ return p[0] != "sheet" }).map(function(p){ return '<a href="../' + (p[0] && p[0] + "/") + h + '">' + p[1] + '</a>' });
   return " Try the same words in " + (a.length > 1 ? a.slice(0, -1).join(", ") + " or " : "") + a[a.length - 1] + ".";
 }
 // say so when what they typed is in here but hidden. some is how many are shown.
@@ -2925,7 +2934,7 @@ $("find").onsubmit = function(e){
   if (typeT) draw(true);
   if (TOUCH.matches && document.activeElement) document.activeElement.blur(); // puts the keyboard away
 };
-// the other pages of the index, and what a link to one is for. a page for characters may come later: a browser with an old copy of this page has to know the link by then
+// the other pages of the index, and what a link to one is for. one that's here before its page is up helps a browser with an old copy of this one
 var OTHERS = {feats: "a feat", spells: "a spell", classes: "a class or a part of one", sheet: "a character"};
 var TOOTHER = new RegExp("agaorange\\.github\\.io/(" + Object.keys(OTHERS).join("|") + ")(?=[/#\\s]|$)[^#\\s]*(#\\S+)?", "i");
 function pageName(p) { return p == "sheet" ? "characters" : p }
@@ -2938,7 +2947,7 @@ function otherLink(v) {
     to = PAGES.filter(function(x){ return x[0] == (p || b)[1].toLowerCase() })[0];
     // not there when this page was made
     if (!to) return p ? "That's a link to " + (toOne(p[2]) ? OTHERS[p[1].toLowerCase()] : "the " + pageName(p[1].toLowerCase()) + " page") + '. <a href="../' + p[1].toLowerCase() + "/" + esc(p[2] || "") + '">open it</a>' : "";
-    if (p) return "That's a link to " + (toOne(p[2]) ? to[2] : "the " + to[0] + " page") + '. <a href="../' + to[0] + "/" + esc(p[2] || "") + '">open it in the ' + to[0] + '</a>';
+    if (p) return "That's a link to " + (toOne(p[2]) ? to[2] : "the " + pageName(to[0]) + " page") + '. <a href="../' + to[0] + "/" + esc(p[2] || "") + '">open it in the ' + pageName(to[0]) + '</a>';
     name = b[2].replace(/-+/g, " ").trim();
     return "That's a link to " + to[2] + '. <a href="../' + to[0] + "/" + (name ? "#" + esc(new URLSearchParams({q: name}).toString()) : "") + '">look for it in the ' + to[0] + '</a>';
   }
